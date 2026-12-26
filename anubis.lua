@@ -32,26 +32,35 @@ LoadingGui.Parent = game:GetService("CoreGui")
 
 local LoadingFrame = Instance.new("Frame")
 LoadingFrame.Size = UDim2.new(1, 0, 1, 0)
-LoadingFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 14)
-LoadingFrame.BackgroundTransparency = 0.2
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(8, 8, 12)
+LoadingFrame.BackgroundTransparency = 0.1
 LoadingFrame.Parent = LoadingGui
 
 local LoadingText = Instance.new("TextLabel")
-LoadingText.Size = UDim2.new(1, 0, 0, 60)
-LoadingText.Position = UDim2.new(0, 0, 0.45, 0)
+LoadingText.Size = UDim2.new(1, 0, 0, 80)
+LoadingText.Position = UDim2.new(0, 0, 0.4, 0)
 LoadingText.BackgroundTransparency = 1
-LoadingText.Text = "Welcome to Grok Zombie Rush"
-LoadingText.TextColor3 = Color3.fromRGB(160, 110, 255)
+LoadingText.Text = "Welcome to Grok Zombie Rush by chevyx23"
+LoadingText.TextColor3 = Color3.fromRGB(255, 255, 255)
 LoadingText.Font = Enum.Font.GothamBold
-LoadingText.TextSize = 28
+LoadingText.TextSize = 22
+LoadingText.TextWrapped = true
 LoadingText.Parent = LoadingFrame
 
 task.spawn(function()
-    task.wait(2.5)
-    for i = 1, 20 do
-        LoadingFrame.BackgroundTransparency = 0.2 + (i * 0.04)
-        LoadingText.TextTransparency = i * 0.05
-        task.wait(0.03)
+    task.wait(3)
+    for i = 1, 15 do
+        LoadingText.TextTransparency = i * 0.066
+        task.wait(0.04)
+    end
+    LoadingText.TextTransparency = 0
+    LoadingText.Text = "powered by grok 4.7"
+    LoadingText.TextColor3 = Color3.fromRGB(180, 140, 255)
+    task.wait(2)
+    for i = 1, 15 do
+        LoadingFrame.BackgroundTransparency = 0.1 + (i * 0.06)
+        LoadingText.TextTransparency = i * 0.066
+        task.wait(0.04)
     end
     LoadingGui:Destroy()
 end)
@@ -63,16 +72,20 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = game:GetService("CoreGui")
 
 local LogoBtn = Instance.new("TextButton")
-LogoBtn.Size = UDim2.new(0, 36, 0, 36)
-LogoBtn.Position = UDim2.new(1, -46, 0, 10)
-LogoBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
-LogoBtn.Text = "G"
-LogoBtn.TextColor3 = Color3.fromRGB(160, 110, 255)
+LogoBtn.Size = UDim2.new(0, 40, 0, 40)
+LogoBtn.Position = UDim2.new(1, -50, 0, 12)
+LogoBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+LogoBtn.Text = "∅"
+LogoBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 LogoBtn.Font = Enum.Font.GothamBold
-LogoBtn.TextSize = 18
+LogoBtn.TextSize = 28
 LogoBtn.ZIndex = 10
 LogoBtn.Parent = ScreenGui
-Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(0, 8)
+Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(1, 0)
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(255, 255, 255)
+stroke.Thickness = 1.5
+stroke.Parent = LogoBtn
 
 local MainContainer = Instance.new("Frame")
 MainContainer.Size = UDim2.new(0, 360, 0, 280)
@@ -305,7 +318,6 @@ task.spawn(function()
                     break
                 end
             end
-            -- also check other players
             for _, plr in pairs(Players:GetPlayers()) do
                 if plr ~= LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
                     if (root - plr.Character.HumanoidRootPart.Position).Magnitude <= getgenv().SpeedRange then
