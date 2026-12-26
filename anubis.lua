@@ -72,19 +72,19 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = game:GetService("CoreGui")
 
 local LogoBtn = Instance.new("TextButton")
-LogoBtn.Size = UDim2.new(0, 40, 0, 40)
-LogoBtn.Position = UDim2.new(1, -50, 0, 12)
+LogoBtn.Size = UDim2.new(0, 42, 0, 42)
+LogoBtn.Position = UDim2.new(1, -52, 0, 10)
 LogoBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-LogoBtn.Text = "∅"
+LogoBtn.Text = "G"
 LogoBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-LogoBtn.Font = Enum.Font.GothamBold
-LogoBtn.TextSize = 28
+LogoBtn.Font = Enum.Font.GothamBlack
+LogoBtn.TextSize = 26
 LogoBtn.ZIndex = 10
 LogoBtn.Parent = ScreenGui
 Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(1, 0)
 local stroke = Instance.new("UIStroke")
 stroke.Color = Color3.fromRGB(255, 255, 255)
-stroke.Thickness = 1.5
+stroke.Thickness = 2
 stroke.Parent = LogoBtn
 
 local MainContainer = Instance.new("Frame")
