@@ -105,17 +105,18 @@ ScreenGui.Parent = game:GetService("CoreGui")
 local LogoBtn = Instance.new("TextButton")
 LogoBtn.Size = UDim2.new(0, 36, 0, 36)
 LogoBtn.Position = UDim2.new(1, -46, 0, 8)
-LogoBtn.BackgroundTransparency = 1
+LogoBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
 LogoBtn.Text = "G"
 LogoBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 LogoBtn.Font = Enum.Font.GothamBold
-LogoBtn.TextSize = 22
+LogoBtn.TextSize = 20
 LogoBtn.ZIndex = 10
 LogoBtn.Parent = ScreenGui
+Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(1, 0)
 
 local MainContainer = Instance.new("Frame")
-MainContainer.Size = UDim2.new(0, 330, 0, 160)
-MainContainer.Position = UDim2.new(0.5, -165, 0.38, 0)
+MainContainer.Size = UDim2.new(0, 320, 0, 200)
+MainContainer.Position = UDim2.new(0, 10, 0.15, 0)
 MainContainer.BackgroundTransparency = 1
 MainContainer.Visible = false
 MainContainer.Parent = ScreenGui
@@ -133,16 +134,16 @@ end)
 
 local function createPanel(name, x)
     local panel = Instance.new("Frame")
-    panel.Size = UDim2.new(0, 100, 0, 140)
+    panel.Size = UDim2.new(0, 100, 0, 180)
     panel.Position = UDim2.new(0, x, 0, 0)
-    panel.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    panel.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
     panel.BorderSizePixel = 0
     panel.Parent = MainContainer
     Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 6)
 
     local header = Instance.new("TextLabel")
     header.Size = UDim2.new(1, 0, 0, 22)
-    header.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    header.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
     header.Text = name
     header.TextColor3 = Color3.fromRGB(210, 210, 210)
     header.Font = Enum.Font.GothamBold
@@ -175,7 +176,7 @@ local miscPanel, miscList = createPanel("Misc", 220)
 local function addModule(parent, name, defaultOn, callback)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 22)
-    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(28, 28, 34)
+    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(26, 26, 32)
     btn.Text = name
     btn.TextColor3 = Color3.fromRGB(220, 220, 220)
     btn.Font = Enum.Font.Gotham
@@ -191,7 +192,7 @@ local function addModule(parent, name, defaultOn, callback)
     local state = defaultOn
     btn.MouseButton1Click:Connect(function()
         state = not state
-        btn.BackgroundColor3 = state and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(28, 28, 34)
+        btn.BackgroundColor3 = state and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(26, 26, 32)
         if callback then callback(state) end
     end)
     return btn
