@@ -1,2 +1,2 @@
-# anubis-zombie-rush
-Anubis Zombie Rush aura script
+# grok-zombie-rush
+Geok Zombie Rush
