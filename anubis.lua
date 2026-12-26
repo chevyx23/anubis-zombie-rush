@@ -39,15 +39,29 @@ LoadingFrame.BorderSizePixel = 0
 LoadingFrame.Parent = LoadingGui
 
 local LoadingText = Instance.new("TextLabel")
-LoadingText.Size = UDim2.new(1, 0, 0, 80)
-LoadingText.Position = UDim2.new(0, 0, 0.4, 0)
+LoadingText.Size = UDim2.new(1, 0, 0, 40)
+LoadingText.Position = UDim2.new(0, 0, 0.38, 0)
 LoadingText.BackgroundTransparency = 1
-LoadingText.Text = "Welcome to Grok Zombie Rush by chevyx23"
+LoadingText.Text = "loading modules..."
 LoadingText.TextColor3 = Color3.fromRGB(255, 255, 255)
 LoadingText.Font = Enum.Font.GothamBold
-LoadingText.TextSize = 22
-LoadingText.TextWrapped = true
+LoadingText.TextSize = 20
 LoadingText.Parent = LoadingFrame
+
+local ProgressBg = Instance.new("Frame")
+ProgressBg.Size = UDim2.new(0, 280, 0, 8)
+ProgressBg.Position = UDim2.new(0.5, -140, 0.48, 0)
+ProgressBg.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+ProgressBg.BorderSizePixel = 0
+ProgressBg.Parent = LoadingFrame
+Instance.new("UICorner", ProgressBg).CornerRadius = UDim.new(1, 0)
+
+local ProgressFill = Instance.new("Frame")
+ProgressFill.Size = UDim2.new(0, 0, 1, 0)
+ProgressFill.BackgroundColor3 = Color3.fromRGB(160, 110, 255)
+ProgressFill.BorderSizePixel = 0
+ProgressFill.Parent = ProgressBg
+Instance.new("UICorner", ProgressFill).CornerRadius = UDim.new(1, 0)
 
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZR"
@@ -497,20 +511,31 @@ task.spawn(function()
     end
 end)
 
--- Loading sequence then open GUI
+-- Loading sequence
 task.spawn(function()
-    task.wait(3)
-    for i = 1, 15 do
-        LoadingText.TextTransparency = i * 0.066
-        task.wait(0.04)
+    local stages = {
+        {text = "loading modules...", time = 1.2, progress = 0.35},
+        {text = "vibecoding...", time = 1.5, progress = 0.7},
+        {text = "almost done", time = 1.3, progress = 1}
+    }
+
+    for _, stage in ipairs(stages) do
+        LoadingText.Text = stage.text
+        local start = ProgressFill.Size.X.Scale
+        local goal = stage.progress
+        local steps = 20
+        for i = 1, steps do
+            ProgressFill.Size = UDim2.new(start + (goal - start) * (i / steps), 0, 1, 0)
+            task.wait(stage.time / steps)
+        end
     end
-    LoadingText.TextTransparency = 0
-    LoadingText.Text = "powered by grok 4.7"
-    LoadingText.TextColor3 = Color3.fromRGB(180, 140, 255)
-    task.wait(2)
+
+    task.wait(0.4)
     for i = 1, 20 do
         LoadingFrame.BackgroundTransparency = i * 0.05
         LoadingText.TextTransparency = i * 0.05
+        ProgressBg.BackgroundTransparency = i * 0.05
+        ProgressFill.BackgroundTransparency = i * 0.05
         task.wait(0.03)
     end
     LoadingGui:Destroy()
