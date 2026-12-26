@@ -103,24 +103,24 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = game:GetService("CoreGui")
 
 local LogoBtn = Instance.new("TextButton")
-LogoBtn.Size = UDim2.new(0, 42, 0, 42)
-LogoBtn.Position = UDim2.new(1, -52, 0, 10)
-LogoBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+LogoBtn.Size = UDim2.new(0, 38, 0, 38)
+LogoBtn.Position = UDim2.new(1, -48, 0, 8)
+LogoBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
 LogoBtn.Text = "G"
 LogoBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-LogoBtn.Font = Enum.Font.GothamBlack
-LogoBtn.TextSize = 26
+LogoBtn.Font = Enum.Font.GothamBold
+LogoBtn.TextSize = 20
 LogoBtn.ZIndex = 10
 LogoBtn.Parent = ScreenGui
 Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(1, 0)
 local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(255, 255, 255)
-stroke.Thickness = 2
+stroke.Color = Color3.fromRGB(200, 200, 200)
+stroke.Thickness = 1.5
 stroke.Parent = LogoBtn
 
 local MainContainer = Instance.new("Frame")
-MainContainer.Size = UDim2.new(0, 360, 0, 280)
-MainContainer.Position = UDim2.new(0.5, -180, 0.3, 0)
+MainContainer.Size = UDim2.new(0, 340, 0, 220)
+MainContainer.Position = UDim2.new(0.5, -170, 0.35, 0)
 MainContainer.BackgroundTransparency = 1
 MainContainer.Visible = false
 MainContainer.Parent = ScreenGui
@@ -138,52 +138,52 @@ end)
 
 local function createPanel(name, x)
     local panel = Instance.new("Frame")
-    panel.Size = UDim2.new(0, 110, 0, 260)
+    panel.Size = UDim2.new(0, 105, 0, 180)
     panel.Position = UDim2.new(0, x, 0, 0)
-    panel.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    panel.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
     panel.BorderSizePixel = 0
     panel.Parent = MainContainer
     Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 6)
 
     local header = Instance.new("TextLabel")
-    header.Size = UDim2.new(1, 0, 0, 26)
-    header.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    header.Size = UDim2.new(1, 0, 0, 24)
+    header.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
     header.Text = name
-    header.TextColor3 = Color3.fromRGB(220, 220, 220)
+    header.TextColor3 = Color3.fromRGB(210, 210, 210)
     header.Font = Enum.Font.GothamBold
     header.TextSize = 12
     header.Parent = panel
     Instance.new("UICorner", header).CornerRadius = UDim.new(0, 6)
 
     local list = Instance.new("ScrollingFrame")
-    list.Size = UDim2.new(1, -6, 1, -32)
-    list.Position = UDim2.new(0, 3, 0, 28)
+    list.Size = UDim2.new(1, -4, 1, -28)
+    list.Position = UDim2.new(0, 2, 0, 26)
     list.BackgroundTransparency = 1
     list.ScrollBarThickness = 2
-    list.ScrollBarImageColor3 = Color3.fromRGB(90, 90, 100)
+    list.ScrollBarImageColor3 = Color3.fromRGB(70, 70, 80)
     list.CanvasSize = UDim2.new(0, 0, 0, 0)
     list.Parent = panel
 
     local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0, 3)
+    layout.Padding = UDim.new(0, 2)
     layout.Parent = list
     layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        list.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 4)
+        list.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 2)
     end)
 
     return panel, list
 end
 
 local combatPanel, combatList = createPanel("Combat", 0)
-local visualsPanel, visualsList = createPanel("Visuals", 120)
-local miscPanel, miscList = createPanel("Misc", 240)
+local visualsPanel, visualsList = createPanel("Visuals", 115)
+local miscPanel, miscList = createPanel("Misc", 230)
 
 local function addModule(parent, name, defaultOn, callback)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 26)
-    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(28, 28, 34)
+    btn.Size = UDim2.new(1, 0, 0, 24)
+    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(26, 26, 32)
     btn.Text = name
-    btn.TextColor3 = Color3.fromRGB(230, 230, 230)
+    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
     btn.Font = Enum.Font.Gotham
     btn.TextSize = 11
     btn.TextXAlignment = Enum.TextXAlignment.Left
@@ -197,7 +197,7 @@ local function addModule(parent, name, defaultOn, callback)
     local state = defaultOn
     btn.MouseButton1Click:Connect(function()
         state = not state
-        btn.BackgroundColor3 = state and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(28, 28, 34)
+        btn.BackgroundColor3 = state and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(26, 26, 32)
         if callback then callback(state) end
     end)
     return btn
@@ -546,19 +546,16 @@ end)
 
 -- Loading sequence
 task.spawn(function()
-    -- Fade in welcome
     for i = 1, 20 do
         WelcomeText.TextTransparency = 1 - (i * 0.05)
         task.wait(0.04)
     end
     task.wait(1.2)
-    -- Fade out welcome
     for i = 1, 20 do
         WelcomeText.TextTransparency = i * 0.05
         task.wait(0.03)
     end
 
-    -- Fade in powered + status + bar
     for i = 1, 15 do
         PoweredText.TextTransparency = 1 - (i * 0.066)
         StatusText.TextTransparency = 1 - (i * 0.066)
