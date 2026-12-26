@@ -299,39 +299,33 @@ local function fireGun(tool, t)
 end
 
 local function fireMelee(tool, t)
-    local remotes = {}
-    local controller = tool:FindFirstChild("MeleeController") or tool:FindFirstChild("phantomController ") or tool:FindFirstChild("phantomController")
-    if controller then
-        for _, v in pairs(controller:GetDescendants()) do
-            if v:IsA("RemoteEvent") or v:IsA("RemoteFunction") then table.insert(remotes, v) end
-        end
-    end
-    for _, v in pairs(tool:GetDescendants()) do
-        if (v:IsA("RemoteEvent") or v:IsA("RemoteFunction")) and not table.find(remotes, v) then
-            table.insert(remotes, v)
-        end
-    end
-    for _, rem in pairs(remotes) do
+    local meleeController = tool:FindFirstChild("MeleeController") or tool:FindFirstChild("phantomController") or tool:FindFirstChild("phantomController ")
+    if not meleeController then return end
+
+    local remoteFunction = meleeController:FindFirstChild("RemoteFunction")
+    local remoteEvent = meleeController:FindFirstChild("RemoteEvent")
+
+    local char = LP.Character
+    local direction = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.CFrame.LookVector or Vector3.new(0, 0, -1)
+
+    if remoteFunction then
         pcall(function()
-            if rem:IsA("RemoteEvent") then
-                rem:FireServer(t.hum)
-                rem:FireServer(t.part)
-                rem:FireServer(t.model)
-                rem:FireServer({Hit = t.part, Humanoid = t.hum, Position = t.pos})
-            else
-                rem:InvokeServer(t.hum)
-                rem:InvokeServer(t.part)
-            end
+            remoteFunction:InvokeServer({
+                Name = tool.Name,
+                HumanoidsFound = {t.hum},
+                Direction = direction
+            })
         end)
     end
-    pcall(function()
-        WeaponEvent:FireServer({
-            RealTool = tool,
-            Tool = tool,
-            HumanoidTables = {{THumanoid = t.hum, HeadHits = 0, BodyHits = 1}},
-            LaserProperties = {}
-        })
-    end)
+
+    if remoteEvent then
+        pcall(function()
+            local boost = tool:GetAttribute("Boost") or 0
+            local boostDur = tool:GetAttribute("BoostDuration") or 0
+            remoteEvent:FireServer({boost, boostDur})
+        end)
+    end
+
     pcall(function() tool:Activate() end)
 end
 
