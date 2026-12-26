@@ -1,4 +1,4 @@
--- Grok Zombie Rush | Vape-style multi-panel ClickGUI (mobile fixed)
+-- Grok Zombie Rush
 getgenv().Aura = {
     Enabled = false,
     Range = 99999,
@@ -8,12 +8,51 @@ getgenv().Aura = {
     MinRate = 0.02,
     MaxRate = 0.12
 }
+getgenv().Speed = false
+getgenv().NoClip = false
+getgenv().ESP = false
+getgenv().Tracers = false
+getgenv().SpeedValue = 50
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
+
+-- Fake loading
+local LoadingGui = Instance.new("ScreenGui")
+LoadingGui.Name = "GrokLoading"
+LoadingGui.ResetOnSpawn = false
+LoadingGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+LoadingGui.Parent = game:GetService("CoreGui")
+
+local LoadingFrame = Instance.new("Frame")
+LoadingFrame.Size = UDim2.new(1, 0, 1, 0)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 14)
+LoadingFrame.BackgroundTransparency = 0.2
+LoadingFrame.Parent = LoadingGui
+
+local LoadingText = Instance.new("TextLabel")
+LoadingText.Size = UDim2.new(1, 0, 0, 60)
+LoadingText.Position = UDim2.new(0, 0, 0.45, 0)
+LoadingText.BackgroundTransparency = 1
+LoadingText.Text = "Welcome to Grok Zombie Rush"
+LoadingText.TextColor3 = Color3.fromRGB(160, 110, 255)
+LoadingText.Font = Enum.Font.GothamBold
+LoadingText.TextSize = 28
+LoadingText.Parent = LoadingFrame
+
+task.spawn(function()
+    task.wait(2.5)
+    for i = 1, 20 do
+        LoadingFrame.BackgroundTransparency = 0.2 + (i * 0.04)
+        LoadingText.TextTransparency = i * 0.05
+        task.wait(0.03)
+    end
+    LoadingGui:Destroy()
+end)
 
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZR"
@@ -116,15 +155,12 @@ local function addModule(parent, name, defaultOn, callback)
 end
 
 addModule(combatList, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
-addModule(combatList, "Headshot", true, function(v) getgenv().Aura.Headshot = v end)
-addModule(combatList, "Auto Rate", true, function(v) getgenv().Aura.AutoRate = v end)
 
-addModule(visualsList, "ESP", false, function() end)
-addModule(visualsList, "Tracers", false, function() end)
-addModule(visualsList, "NameTags", false, function() end)
+addModule(visualsList, "ESP", false, function(v) getgenv().ESP = v end)
+addModule(visualsList, "Tracers", false, function(v) getgenv().Tracers = v end)
 
-addModule(miscList, "Speed", false, function() end)
-addModule(miscList, "No Clip", false, function() end)
+addModule(miscList, "Speed", false, function(v) getgenv().Speed = v end)
+addModule(miscList, "No Clip", false, function(v) getgenv().NoClip = v end)
 
 local function isEnemy(model)
     if not model or not model:IsA("Model") then return false end
@@ -164,10 +200,7 @@ local function getClosest()
     local best, bestD = nil, getgenv().Aura.Range
     for _, model in pairs(collectTargets()) do
         local hum = model:FindFirstChildOfClass("Humanoid")
-        local part = getgenv().Aura.Headshot and model:FindFirstChild("Head")
-            or model:FindFirstChild("HumanoidRootPart")
-            or model:FindFirstChild("Torso")
-            or model:FindFirstChild("UpperTorso")
+        local part = model:FindFirstChild("Head") or model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model:FindFirstChild("UpperTorso")
         if not part or not hum then continue end
         local d = (root - part.Position).Magnitude
         if d < bestD then
@@ -185,8 +218,8 @@ local function fireGun(tool, t)
             Tool = tool,
             HumanoidTables = {{
                 THumanoid = t.hum,
-                HeadHits = getgenv().Aura.Headshot and 1 or 0,
-                BodyHits = getgenv().Aura.Headshot and 0 or 1
+                HeadHits = 1,
+                BodyHits = 0
             }},
             LaserProperties = {{
                 tool.Handle and tool.Handle.Material or Enum.Material.Plastic,
@@ -238,6 +271,118 @@ local function fireMelee(tool, t)
     end)
 end
 
+-- Speed
+task.spawn(function()
+    while true do
+        if getgenv().Speed and LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
+            LP.Character.Humanoid.WalkSpeed = getgenv().SpeedValue
+        elseif LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
+            LP.Character.Humanoid.WalkSpeed = 16
+        end
+        task.wait(0.1)
+    end
+end)
+
+-- NoClip
+task.spawn(function()
+    while true do
+        if getgenv().NoClip and LP.Character then
+            for _, part in pairs(LP.Character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end
+        task.wait()
+    end
+end)
+
+-- ESP + Tracers
+local highlights = {}
+local tracers = {}
+
+local function clearVisuals()
+    for _, h in pairs(highlights) do
+        if h then h:Destroy() end
+    end
+    highlights = {}
+    for _, t in pairs(tracers) do
+        if t then t:Remove() end
+    end
+    tracers = {}
+end
+
+RunService.RenderStepped:Connect(function()
+    if not getgenv().ESP and not getgenv().Tracers then
+        clearVisuals()
+        return
+    end
+
+    local targets = collectTargets()
+    local current = {}
+
+    for _, model in pairs(targets) do
+        current[model] = true
+        local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
+        if not part then continue end
+
+        if getgenv().ESP then
+            if not highlights[model] then
+                local h = Instance.new("Highlight")
+                h.FillColor = Color3.fromRGB(255, 50, 50)
+                h.OutlineColor = Color3.fromRGB(255, 255, 255)
+                h.FillTransparency = 0.4
+                h.OutlineTransparency = 0
+                h.Adornee = model
+                h.Parent = model
+                highlights[model] = h
+            end
+        else
+            if highlights[model] then
+                highlights[model]:Destroy()
+                highlights[model] = nil
+            end
+        end
+
+        if getgenv().Tracers and Drawing then
+            if not tracers[model] then
+                local line = Drawing.new("Line")
+                line.Thickness = 1.5
+                line.Color = Color3.fromRGB(255, 50, 50)
+                line.Transparency = 0.3
+                tracers[model] = line
+            end
+            local camera = workspace.CurrentCamera
+            local screenPos, onScreen = camera:WorldToViewportPoint(part.Position)
+            if onScreen then
+                tracers[model].From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y)
+                tracers[model].To = Vector2.new(screenPos.X, screenPos.Y)
+                tracers[model].Visible = true
+            else
+                tracers[model].Visible = false
+            end
+        else
+            if tracers[model] then
+                tracers[model]:Remove()
+                tracers[model] = nil
+            end
+        end
+    end
+
+    for model, h in pairs(highlights) do
+        if not current[model] then
+            h:Destroy()
+            highlights[model] = nil
+        end
+    end
+    for model, t in pairs(tracers) do
+        if not current[model] then
+            t:Remove()
+            tracers[model] = nil
+        end
+    end
+end)
+
 local fireCount = 0
 local lastCheck = tick()
 local currentRate = getgenv().Aura.Firerate
@@ -245,7 +390,7 @@ local currentRate = getgenv().Aura.Firerate
 task.spawn(function()
     while true do
         task.wait(1)
-        if getgenv().Aura.AutoRate and getgenv().Aura.Enabled then
+        if getgenv().Aura.Enabled then
             local now = tick()
             local cps = fireCount / math.max(now - lastCheck, 0.001)
             fireCount = 0
@@ -255,8 +400,6 @@ task.spawn(function()
             elseif cps < 12 then
                 currentRate = math.max(currentRate - 0.005, getgenv().Aura.MinRate)
             end
-        else
-            currentRate = getgenv().Aura.Firerate
         end
     end
 end)
