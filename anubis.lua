@@ -13,6 +13,7 @@ getgenv().NoClip = false
 getgenv().ESP = false
 getgenv().Tracers = false
 getgenv().NameTags = false
+getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 
@@ -203,6 +204,7 @@ addModule(combatList, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
 addModule(visualsList, "ESP", false, function(v) getgenv().ESP = v end)
 addModule(visualsList, "Tracers", false, function(v) getgenv().Tracers = v end)
 addModule(visualsList, "NameTags", false, function(v) getgenv().NameTags = v end)
+addModule(visualsList, "Kill Effects", true, function(v) getgenv().KillEffects = v end)
 
 addModule(miscList, "Speed", false, function(v) getgenv().Speed = v end)
 addModule(miscList, "No Clip", false, function(v) getgenv().NoClip = v end)
@@ -293,6 +295,7 @@ local function fireGun(tool, t)
             }}
         })
     end)
+    pcall(function() tool:Activate() end)
 end
 
 local function fireMelee(tool, t)
@@ -329,7 +332,58 @@ local function fireMelee(tool, t)
             LaserProperties = {}
         })
     end)
+    pcall(function() tool:Activate() end)
 end
+
+-- Boss kill effects
+local trackedBosses = {}
+
+local function doKillEffect(model)
+    if not getgenv().KillEffects then return end
+    local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
+    if not part then return end
+    local pos = part.Position
+
+    local explosion = Instance.new("Explosion")
+    explosion.Position = pos
+    explosion.BlastRadius = 0
+    explosion.BlastPressure = 0
+    explosion.Visible = true
+    explosion.Parent = workspace
+
+    local particles = Instance.new("ParticleEmitter")
+    particles.Texture = "rbxassetid://241650934"
+    particles.Color = ColorSequence.new(Color3.fromRGB(255, 80, 80))
+    particles.Size = NumberSequence.new(2, 0)
+    particles.Lifetime = NumberRange.new(0.5, 1)
+    particles.Rate = 80
+    particles.Speed = NumberRange.new(10, 20)
+    particles.Parent = part
+    task.delay(0.8, function()
+        particles:Destroy()
+    end)
+end
+
+RunService.Heartbeat:Connect(function()
+    local current = {}
+    for _, model in pairs(collectBosses()) do
+        current[model] = true
+        if not trackedBosses[model] then
+            trackedBosses[model] = true
+            local hum = model:FindFirstChildOfClass("Humanoid")
+            if hum then
+                hum.Died:Connect(function()
+                    doKillEffect(model)
+                end)
+            end
+        end
+    end
+    for model in pairs(trackedBosses) do
+        if not current[model] then
+            trackedBosses[model] = nil
+        end
+    end
+end)
 
 -- Proximity Speed
 task.spawn(function()
