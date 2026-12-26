@@ -23,17 +23,19 @@ local RunService = game:GetService("RunService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
--- Fake loading
+-- Fake loading (full black)
 local LoadingGui = Instance.new("ScreenGui")
 LoadingGui.Name = "GrokLoading"
 LoadingGui.ResetOnSpawn = false
 LoadingGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+LoadingGui.DisplayOrder = 100
 LoadingGui.Parent = game:GetService("CoreGui")
 
 local LoadingFrame = Instance.new("Frame")
 LoadingFrame.Size = UDim2.new(1, 0, 1, 0)
-LoadingFrame.BackgroundColor3 = Color3.fromRGB(8, 8, 12)
-LoadingFrame.BackgroundTransparency = 0.1
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+LoadingFrame.BackgroundTransparency = 0
+LoadingFrame.BorderSizePixel = 0
 LoadingFrame.Parent = LoadingGui
 
 local LoadingText = Instance.new("TextLabel")
@@ -46,24 +48,6 @@ LoadingText.Font = Enum.Font.GothamBold
 LoadingText.TextSize = 22
 LoadingText.TextWrapped = true
 LoadingText.Parent = LoadingFrame
-
-task.spawn(function()
-    task.wait(3)
-    for i = 1, 15 do
-        LoadingText.TextTransparency = i * 0.066
-        task.wait(0.04)
-    end
-    LoadingText.TextTransparency = 0
-    LoadingText.Text = "powered by grok 4.7"
-    LoadingText.TextColor3 = Color3.fromRGB(180, 140, 255)
-    task.wait(2)
-    for i = 1, 15 do
-        LoadingFrame.BackgroundTransparency = 0.1 + (i * 0.06)
-        LoadingText.TextTransparency = i * 0.066
-        task.wait(0.04)
-    end
-    LoadingGui:Destroy()
-end)
 
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZR"
@@ -511,6 +495,26 @@ task.spawn(function()
         end
         task.wait(math.max(currentRate, getgenv().Aura.MinRate))
     end
+end)
+
+-- Loading sequence then open GUI
+task.spawn(function()
+    task.wait(3)
+    for i = 1, 15 do
+        LoadingText.TextTransparency = i * 0.066
+        task.wait(0.04)
+    end
+    LoadingText.TextTransparency = 0
+    LoadingText.Text = "powered by grok 4.7"
+    LoadingText.TextColor3 = Color3.fromRGB(180, 140, 255)
+    task.wait(2)
+    for i = 1, 20 do
+        LoadingFrame.BackgroundTransparency = i * 0.05
+        LoadingText.TextTransparency = i * 0.05
+        task.wait(0.03)
+    end
+    LoadingGui:Destroy()
+    MainContainer.Visible = true
 end)
 
 print("Grok Zombie Rush loaded")
