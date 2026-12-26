@@ -12,7 +12,9 @@ getgenv().Speed = false
 getgenv().NoClip = false
 getgenv().ESP = false
 getgenv().Tracers = false
+getgenv().NameTags = false
 getgenv().SpeedValue = 50
+getgenv().SpeedRange = 12
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -60,12 +62,15 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = game:GetService("CoreGui")
 
-local LogoBtn = Instance.new("ImageButton")
-LogoBtn.Size = UDim2.new(0, 32, 0, 32)
-LogoBtn.Position = UDim2.new(1, -42, 0, 8)
+local LogoBtn = Instance.new("TextButton")
+LogoBtn.Size = UDim2.new(0, 36, 0, 36)
+LogoBtn.Position = UDim2.new(1, -46, 0, 10)
 LogoBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
-LogoBtn.Image = "rbxassetid://7733658504"
-LogoBtn.ImageColor3 = Color3.fromRGB(160, 110, 255)
+LogoBtn.Text = "G"
+LogoBtn.TextColor3 = Color3.fromRGB(160, 110, 255)
+LogoBtn.Font = Enum.Font.GothamBold
+LogoBtn.TextSize = 18
+LogoBtn.ZIndex = 10
 LogoBtn.Parent = ScreenGui
 Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(0, 8)
 
@@ -158,15 +163,15 @@ addModule(combatList, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
 
 addModule(visualsList, "ESP", false, function(v) getgenv().ESP = v end)
 addModule(visualsList, "Tracers", false, function(v) getgenv().Tracers = v end)
+addModule(visualsList, "NameTags", false, function(v) getgenv().NameTags = v end)
 
 addModule(miscList, "Speed", false, function(v) getgenv().Speed = v end)
 addModule(miscList, "No Clip", false, function(v) getgenv().NoClip = v end)
 
-local function isEnemy(model)
+local function isBoss(model)
     if not model or not model:IsA("Model") then return false end
     local hum = model:FindFirstChildOfClass("Humanoid")
     if not hum or hum.Health <= 0 or hum:FindFirstChild("Dead") then return false end
-    if model:HasTag("Zombie") then return true end
     if model:FindFirstChild("BossAnim") then return true end
     if model:FindFirstChild("Configuration") and model.Configuration:FindFirstChild("XPReward") then
         local xp = model.Configuration.XPReward.Value
@@ -175,6 +180,14 @@ local function isEnemy(model)
     local n = string.lower(model.Name)
     if string.find(n, "boss") or string.find(n, "phantom") or string.find(n, "slime") then return true end
     return false
+end
+
+local function isEnemy(model)
+    if not model or not model:IsA("Model") then return false end
+    local hum = model:FindFirstChildOfClass("Humanoid")
+    if not hum or hum.Health <= 0 or hum:FindFirstChild("Dead") then return false end
+    if model:HasTag("Zombie") then return true end
+    return isBoss(model)
 end
 
 local function collectTargets()
@@ -189,6 +202,14 @@ local function collectTargets()
         if isEnemy(child) and (not zs or not child:IsDescendantOf(zs)) then
             table.insert(list, child)
         end
+    end
+    return list
+end
+
+local function collectBosses()
+    local list = {}
+    for _, model in pairs(collectTargets()) do
+        if isBoss(model) then table.insert(list, model) end
     end
     return list
 end
@@ -271,13 +292,31 @@ local function fireMelee(tool, t)
     end)
 end
 
--- Speed
+-- Proximity Speed
 task.spawn(function()
     while true do
-        if getgenv().Speed and LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
-            LP.Character.Humanoid.WalkSpeed = getgenv().SpeedValue
-        elseif LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
-            LP.Character.Humanoid.WalkSpeed = 16
+        local shouldSpeed = false
+        if getgenv().Speed and LP.Character and LP.Character:FindFirstChild("HumanoidRootPart") then
+            local root = LP.Character.HumanoidRootPart.Position
+            for _, model in pairs(collectTargets()) do
+                local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso")
+                if part and (root - part.Position).Magnitude <= getgenv().SpeedRange then
+                    shouldSpeed = true
+                    break
+                end
+            end
+            -- also check other players
+            for _, plr in pairs(Players:GetPlayers()) do
+                if plr ~= LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                    if (root - plr.Character.HumanoidRootPart.Position).Magnitude <= getgenv().SpeedRange then
+                        shouldSpeed = true
+                        break
+                    end
+                end
+            end
+        end
+        if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
+            LP.Character.Humanoid.WalkSpeed = shouldSpeed and getgenv().SpeedValue or 16
         end
         task.wait(0.1)
     end
@@ -297,32 +336,33 @@ task.spawn(function()
     end
 end)
 
--- ESP + Tracers
+-- Visuals
 local highlights = {}
 local tracers = {}
+local nametags = {}
 
 local function clearVisuals()
-    for _, h in pairs(highlights) do
-        if h then h:Destroy() end
-    end
+    for _, h in pairs(highlights) do if h then h:Destroy() end end
     highlights = {}
-    for _, t in pairs(tracers) do
-        if t then t:Remove() end
-    end
+    for _, t in pairs(tracers) do if t then t:Remove() end end
     tracers = {}
+    for _, n in pairs(nametags) do if n then n:Destroy() end end
+    nametags = {}
 end
 
 RunService.RenderStepped:Connect(function()
-    if not getgenv().ESP and not getgenv().Tracers then
+    if not getgenv().ESP and not getgenv().Tracers and not getgenv().NameTags then
         clearVisuals()
         return
     end
 
-    local targets = collectTargets()
-    local current = {}
+    local allTargets = collectTargets()
+    local bosses = collectBosses()
+    local currentESP = {}
+    local currentBoss = {}
 
-    for _, model in pairs(targets) do
-        current[model] = true
+    for _, model in pairs(allTargets) do
+        currentESP[model] = true
         local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
         if not part then continue end
 
@@ -343,13 +383,19 @@ RunService.RenderStepped:Connect(function()
                 highlights[model] = nil
             end
         end
+    end
+
+    for _, model in pairs(bosses) do
+        currentBoss[model] = true
+        local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
+        if not part then continue end
 
         if getgenv().Tracers and Drawing then
             if not tracers[model] then
                 local line = Drawing.new("Line")
-                line.Thickness = 1.5
-                line.Color = Color3.fromRGB(255, 50, 50)
-                line.Transparency = 0.3
+                line.Thickness = 2
+                line.Color = Color3.fromRGB(255, 80, 80)
+                line.Transparency = 0.2
                 tracers[model] = line
             end
             local camera = workspace.CurrentCamera
@@ -367,18 +413,49 @@ RunService.RenderStepped:Connect(function()
                 tracers[model] = nil
             end
         end
+
+        if getgenv().NameTags then
+            if not nametags[model] then
+                local bb = Instance.new("BillboardGui")
+                bb.Size = UDim2.new(0, 100, 0, 30)
+                bb.StudsOffset = Vector3.new(0, 3, 0)
+                bb.AlwaysOnTop = true
+                bb.Adornee = part
+                bb.Parent = model
+                local label = Instance.new("TextLabel")
+                label.Size = UDim2.new(1, 0, 1, 0)
+                label.BackgroundTransparency = 1
+                label.Text = model.Name
+                label.TextColor3 = Color3.fromRGB(255, 80, 80)
+                label.Font = Enum.Font.GothamBold
+                label.TextSize = 14
+                label.Parent = bb
+                nametags[model] = bb
+            end
+        else
+            if nametags[model] then
+                nametags[model]:Destroy()
+                nametags[model] = nil
+            end
+        end
     end
 
     for model, h in pairs(highlights) do
-        if not current[model] then
+        if not currentESP[model] then
             h:Destroy()
             highlights[model] = nil
         end
     end
     for model, t in pairs(tracers) do
-        if not current[model] then
+        if not currentBoss[model] then
             t:Remove()
             tracers[model] = nil
+        end
+    end
+    for model, n in pairs(nametags) do
+        if not currentBoss[model] then
+            n:Destroy()
+            nametags[model] = nil
         end
     end
 end)
