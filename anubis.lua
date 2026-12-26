@@ -28,31 +28,62 @@ local LoadingGui = Instance.new("ScreenGui")
 LoadingGui.Name = "GrokLoading"
 LoadingGui.ResetOnSpawn = false
 LoadingGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-LoadingGui.DisplayOrder = 100
+LoadingGui.DisplayOrder = 999
+LoadingGui.IgnoreGuiInset = true
 LoadingGui.Parent = game:GetService("CoreGui")
 
 local LoadingFrame = Instance.new("Frame")
 LoadingFrame.Size = UDim2.new(1, 0, 1, 0)
+LoadingFrame.Position = UDim2.new(0, 0, 0, 0)
 LoadingFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 LoadingFrame.BackgroundTransparency = 0
 LoadingFrame.BorderSizePixel = 0
+LoadingFrame.ZIndex = 10
 LoadingFrame.Parent = LoadingGui
 
-local LoadingText = Instance.new("TextLabel")
-LoadingText.Size = UDim2.new(1, 0, 0, 40)
-LoadingText.Position = UDim2.new(0, 0, 0.38, 0)
-LoadingText.BackgroundTransparency = 1
-LoadingText.Text = "loading modules..."
-LoadingText.TextColor3 = Color3.fromRGB(255, 255, 255)
-LoadingText.Font = Enum.Font.GothamBold
-LoadingText.TextSize = 20
-LoadingText.Parent = LoadingFrame
+local WelcomeText = Instance.new("TextLabel")
+WelcomeText.Size = UDim2.new(1, 0, 0, 50)
+WelcomeText.Position = UDim2.new(0, 0, 0.4, 0)
+WelcomeText.BackgroundTransparency = 1
+WelcomeText.Text = "Welcome to Grok Zombie Rush by chevyx23"
+WelcomeText.TextColor3 = Color3.fromRGB(255, 255, 255)
+WelcomeText.Font = Enum.Font.GothamBold
+WelcomeText.TextSize = 22
+WelcomeText.TextTransparency = 1
+WelcomeText.ZIndex = 11
+WelcomeText.Parent = LoadingFrame
+
+local PoweredText = Instance.new("TextLabel")
+PoweredText.Size = UDim2.new(1, 0, 0, 40)
+PoweredText.Position = UDim2.new(0, 0, 0.35, 0)
+PoweredText.BackgroundTransparency = 1
+PoweredText.Text = "powered by grok 4.7"
+PoweredText.TextColor3 = Color3.fromRGB(180, 140, 255)
+PoweredText.Font = Enum.Font.GothamBold
+PoweredText.TextSize = 18
+PoweredText.TextTransparency = 1
+PoweredText.ZIndex = 11
+PoweredText.Parent = LoadingFrame
+
+local StatusText = Instance.new("TextLabel")
+StatusText.Size = UDim2.new(1, 0, 0, 30)
+StatusText.Position = UDim2.new(0, 0, 0.45, 0)
+StatusText.BackgroundTransparency = 1
+StatusText.Text = "loading modules..."
+StatusText.TextColor3 = Color3.fromRGB(255, 255, 255)
+StatusText.Font = Enum.Font.Gotham
+StatusText.TextSize = 16
+StatusText.TextTransparency = 1
+StatusText.ZIndex = 11
+StatusText.Parent = LoadingFrame
 
 local ProgressBg = Instance.new("Frame")
-ProgressBg.Size = UDim2.new(0, 280, 0, 8)
-ProgressBg.Position = UDim2.new(0.5, -140, 0.48, 0)
-ProgressBg.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+ProgressBg.Size = UDim2.new(0, 260, 0, 6)
+ProgressBg.Position = UDim2.new(0.5, -130, 0.52, 0)
+ProgressBg.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
 ProgressBg.BorderSizePixel = 0
+ProgressBg.BackgroundTransparency = 1
+ProgressBg.ZIndex = 11
 ProgressBg.Parent = LoadingFrame
 Instance.new("UICorner", ProgressBg).CornerRadius = UDim.new(1, 0)
 
@@ -60,6 +91,8 @@ local ProgressFill = Instance.new("Frame")
 ProgressFill.Size = UDim2.new(0, 0, 1, 0)
 ProgressFill.BackgroundColor3 = Color3.fromRGB(160, 110, 255)
 ProgressFill.BorderSizePixel = 0
+ProgressFill.BackgroundTransparency = 1
+ProgressFill.ZIndex = 12
 ProgressFill.Parent = ProgressBg
 Instance.new("UICorner", ProgressFill).CornerRadius = UDim.new(1, 0)
 
@@ -513,30 +546,53 @@ end)
 
 -- Loading sequence
 task.spawn(function()
+    -- Fade in welcome
+    for i = 1, 20 do
+        WelcomeText.TextTransparency = 1 - (i * 0.05)
+        task.wait(0.04)
+    end
+    task.wait(1.2)
+    -- Fade out welcome
+    for i = 1, 20 do
+        WelcomeText.TextTransparency = i * 0.05
+        task.wait(0.03)
+    end
+
+    -- Fade in powered + status + bar
+    for i = 1, 15 do
+        PoweredText.TextTransparency = 1 - (i * 0.066)
+        StatusText.TextTransparency = 1 - (i * 0.066)
+        ProgressBg.BackgroundTransparency = 1 - (i * 0.066)
+        ProgressFill.BackgroundTransparency = 1 - (i * 0.066)
+        task.wait(0.03)
+    end
+
     local stages = {
-        {text = "loading modules...", time = 1.2, progress = 0.35},
-        {text = "vibecoding...", time = 1.5, progress = 0.7},
-        {text = "almost done", time = 1.3, progress = 1}
+        {text = "loading modules...", time = 1.1, progress = 0.35},
+        {text = "vibecoding...", time = 1.4, progress = 0.7},
+        {text = "almost done", time = 1.2, progress = 1}
     }
 
     for _, stage in ipairs(stages) do
-        LoadingText.Text = stage.text
+        StatusText.Text = stage.text
         local start = ProgressFill.Size.X.Scale
         local goal = stage.progress
-        local steps = 20
+        local steps = 25
         for i = 1, steps do
             ProgressFill.Size = UDim2.new(start + (goal - start) * (i / steps), 0, 1, 0)
             task.wait(stage.time / steps)
         end
     end
 
-    task.wait(0.4)
-    for i = 1, 20 do
-        LoadingFrame.BackgroundTransparency = i * 0.05
-        LoadingText.TextTransparency = i * 0.05
-        ProgressBg.BackgroundTransparency = i * 0.05
-        ProgressFill.BackgroundTransparency = i * 0.05
-        task.wait(0.03)
+    task.wait(0.5)
+    for i = 1, 25 do
+        LoadingFrame.BackgroundTransparency = i * 0.04
+        WelcomeText.TextTransparency = 1
+        PoweredText.TextTransparency = i * 0.04
+        StatusText.TextTransparency = i * 0.04
+        ProgressBg.BackgroundTransparency = i * 0.04
+        ProgressFill.BackgroundTransparency = i * 0.04
+        task.wait(0.025)
     end
     LoadingGui:Destroy()
     MainContainer.Visible = true
