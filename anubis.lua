@@ -213,13 +213,14 @@ local function isBoss(model)
     if not model or not model:IsA("Model") then return false end
     local hum = model:FindFirstChildOfClass("Humanoid")
     if not hum or hum.Health <= 0 or hum:FindFirstChild("Dead") then return false end
+    if model:GetAttribute("Boss") == true or model:GetAttribute("$Boss") == true then return true end
     if model:FindFirstChild("BossAnim") then return true end
     if model:FindFirstChild("Configuration") and model.Configuration:FindFirstChild("XPReward") then
         local xp = model.Configuration.XPReward.Value
         if typeof(xp) == "number" and xp >= 500 then return true end
     end
     local n = string.lower(model.Name)
-    if string.find(n, "boss") or string.find(n, "phantom") or string.find(n, "slime") then return true end
+    if string.find(n, "boss") or string.find(n, "phantom") or string.find(n, "slime") or string.find(n, "king") then return true end
     return false
 end
 
