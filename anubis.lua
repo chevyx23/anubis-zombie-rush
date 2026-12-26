@@ -1,4 +1,4 @@
--- Anubis Zombie Rush | Vape-style ClickGUI
+-- Grok Zombie Rush | Vape-style multi-panel ClickGUI
 getgenv().Aura = {
     Enabled = false,
     Range = 99999,
@@ -16,272 +16,118 @@ local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "Anubis"
+ScreenGui.Name = "GrokZR"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = game:GetService("CoreGui")
 
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 420, 0, 380)
-Main.Position = UDim2.new(0.5, -210, 0.5, -190)
-Main.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
-Main.BorderSizePixel = 0
-Main.Active = true
-Main.Draggable = true
-Main.Parent = ScreenGui
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 8)
+-- Mobile toggle button (tiny logo top-right)
+local LogoBtn = Instance.new("ImageButton")
+LogoBtn.Size = UDim2.new(0, 36, 0, 36)
+LogoBtn.Position = UDim2.new(1, -46, 0, 10)
+LogoBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+LogoBtn.Image = "rbxassetid://7733658504" -- placeholder grok-like icon, change if you have one
+LogoBtn.ImageColor3 = Color3.fromRGB(140, 90, 255)
+LogoBtn.Parent = ScreenGui
+Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(0, 8)
 
-local TopBar = Instance.new("Frame")
-TopBar.Size = UDim2.new(1, 0, 0, 32)
-TopBar.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
-TopBar.BorderSizePixel = 0
-TopBar.Parent = Main
-Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
+local MainContainer = Instance.new("Frame")
+MainContainer.Size = UDim2.new(0, 980, 0, 320)
+MainContainer.Position = UDim2.new(0.5, -490, 0.5, -160)
+MainContainer.BackgroundTransparency = 1
+MainContainer.Visible = false
+MainContainer.Parent = ScreenGui
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -40, 1, 0)
-Title.Position = UDim2.new(0, 10, 0, 0)
-Title.BackgroundTransparency = 1
-Title.Text = "Anubis"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 14
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = TopBar
-
-local Close = Instance.new("TextButton")
-Close.Size = UDim2.new(0, 26, 0, 26)
-Close.Position = UDim2.new(1, -30, 0.5, -13)
-Close.BackgroundTransparency = 1
-Close.Text = "×"
-Close.TextColor3 = Color3.fromRGB(170, 170, 170)
-Close.Font = Enum.Font.GothamBold
-Close.TextSize = 18
-Close.Parent = TopBar
-
--- Categories sidebar
-local Sidebar = Instance.new("Frame")
-Sidebar.Size = UDim2.new(0, 110, 1, -40)
-Sidebar.Position = UDim2.new(0, 6, 0, 36)
-Sidebar.BackgroundTransparency = 1
-Sidebar.Parent = Main
-
-local Content = Instance.new("Frame")
-Content.Size = UDim2.new(1, -126, 1, -46)
-Content.Position = UDim2.new(0, 120, 0, 40)
-Content.BackgroundTransparency = 1
-Content.Parent = Main
-
-local categories = {"Combat", "Visuals", "Misc"}
-local categoryButtons = {}
-local categoryFrames = {}
-
-local function clearContent()
-    for _, child in pairs(Content:GetChildren()) do
-        child:Destroy()
-    end
-end
-
-local function createModule(name, y, parent)
-    local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, 0, 0, 38)
-    f.Position = UDim2.new(0, 0, 0, y)
-    f.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
-    f.BorderSizePixel = 0
-    f.Parent = parent
-    Instance.new("UICorner", f).CornerRadius = UDim.new(0, 4)
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(0.65, 0, 1, 0)
-    label.Position = UDim2.new(0, 10, 0, 0)
-    label.BackgroundTransparency = 1
-    label.Text = name
-    label.TextColor3 = Color3.fromRGB(230, 230, 230)
-    label.Font = Enum.Font.Gotham
-    label.TextSize = 13
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = f
-
-    local toggle = Instance.new("TextButton")
-    toggle.Size = UDim2.new(0, 42, 0, 20)
-    toggle.Position = UDim2.new(1, -52, 0.5, -10)
-    toggle.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
-    toggle.Text = ""
-    toggle.Parent = f
-    Instance.new("UICorner", toggle).CornerRadius = UDim.new(1, 0)
-
-    local knob = Instance.new("Frame")
-    knob.Size = UDim2.new(0, 16, 0, 16)
-    knob.Position = UDim2.new(0, 2, 0.5, -8)
-    knob.BackgroundColor3 = Color3.fromRGB(190, 190, 190)
-    knob.Parent = toggle
-    Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-
-    return f, toggle, knob
-end
-
-local function createSlider(name, y, parent, min, max, default)
-    local f = Instance.new("Frame")
-    f.Size = UDim2.new(1, 0, 0, 52)
-    f.Position = UDim2.new(0, 0, 0, y)
-    f.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
-    f.BorderSizePixel = 0
-    f.Parent = parent
-    Instance.new("UICorner", f).CornerRadius = UDim.new(0, 4)
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -16, 0, 18)
-    label.Position = UDim2.new(0, 10, 0, 4)
-    label.BackgroundTransparency = 1
-    label.Text = name .. ": " .. default
-    label.TextColor3 = Color3.fromRGB(210, 210, 215)
-    label.Font = Enum.Font.Gotham
-    label.TextSize = 12
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = f
-
-    local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(1, -20, 0, 5)
-    bar.Position = UDim2.new(0, 10, 0, 32)
-    bar.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
-    bar.Parent = f
-    Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
-
-    local fill = Instance.new("Frame")
-    fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
-    fill.BackgroundColor3 = Color3.fromRGB(140, 90, 255)
-    fill.Parent = bar
-    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
-
-    return f, label, bar, fill
-end
-
-local function setToggle(btn, knob, on)
-    btn.BackgroundColor3 = on and Color3.fromRGB(140, 90, 255) or Color3.fromRGB(45, 45, 55)
-    knob.Position = on and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
-    knob.BackgroundColor3 = on and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(180, 180, 180)
-end
-
-local function showCategory(name)
-    clearContent()
-    if name == "Combat" then
-        local auraF, auraT, auraK = createModule("Aura", 0, Content)
-        local headF, headT, headK = createModule("Headshot", 46, Content)
-        local autoF, autoT, autoK = createModule("Auto Rate", 92, Content)
-        local rangeF, rangeL, rangeB, rangeFill = createSlider("Range (0=inf)", 146, Content, 0, 2000, 0)
-        local rateF, rateL, rateB, rateFill = createSlider("Firerate (ms)", 206, Content, 20, 150, 40)
-
-        setToggle(auraT, auraK, getgenv().Aura.Enabled)
-        setToggle(headT, headK, getgenv().Aura.Headshot)
-        setToggle(autoT, autoK, getgenv().Aura.AutoRate)
-
-        auraT.MouseButton1Click:Connect(function()
-            getgenv().Aura.Enabled = not getgenv().Aura.Enabled
-            setToggle(auraT, auraK, getgenv().Aura.Enabled)
-        end)
-        headT.MouseButton1Click:Connect(function()
-            getgenv().Aura.Headshot = not getgenv().Aura.Headshot
-            setToggle(headT, headK, getgenv().Aura.Headshot)
-        end)
-        autoT.MouseButton1Click:Connect(function()
-            getgenv().Aura.AutoRate = not getgenv().Aura.AutoRate
-            setToggle(autoT, autoK, getgenv().Aura.AutoRate)
-        end)
-
-        local function bindSlider(bar, fill, label, nm, mn, mx, def, cb)
-            local dragging = false
-            local function update(input)
-                local rel = math.clamp((input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
-                local val = math.floor(mn + (mx - mn) * rel + 0.5)
-                fill.Size = UDim2.new(rel, 0, 1, 0)
-                label.Text = nm .. ": " .. val
-                cb(val)
-            end
-            bar.InputBegan:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                    dragging = true
-                    update(input)
-                end
-            end)
-            bar.InputEnded:Connect(function(input)
-                if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-                    dragging = false
-                end
-            end)
-            UIS.InputChanged:Connect(function(input)
-                if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-                    update(input)
-                end
-            end)
-        end
-
-        bindSlider(rangeB, rangeFill, rangeL, "Range (0=inf)", 0, 2000, 0, function(v)
-            getgenv().Aura.Range = (v == 0) and 99999 or v
-        end)
-        bindSlider(rateB, rateFill, rateL, "Firerate (ms)", 20, 150, 40, function(v)
-            getgenv().Aura.Firerate = v / 1000
-        end)
-    elseif name == "Visuals" then
-        local placeholder = Instance.new("TextLabel")
-        placeholder.Size = UDim2.new(1, 0, 0, 40)
-        placeholder.BackgroundTransparency = 1
-        placeholder.Text = "Visuals coming soon"
-        placeholder.TextColor3 = Color3.fromRGB(140, 140, 150)
-        placeholder.Font = Enum.Font.Gotham
-        placeholder.TextSize = 13
-        placeholder.Parent = Content
-    elseif name == "Misc" then
-        local placeholder = Instance.new("TextLabel")
-        placeholder.Size = UDim2.new(1, 0, 0, 40)
-        placeholder.BackgroundTransparency = 1
-        placeholder.Text = "Misc coming soon"
-        placeholder.TextColor3 = Color3.fromRGB(140, 140, 150)
-        placeholder.Font = Enum.Font.Gotham
-        placeholder.TextSize = 13
-        placeholder.Parent = Content
-    end
-end
-
-for i, cat in ipairs(categories) do
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -6, 0, 32)
-    btn.Position = UDim2.new(0, 0, 0, (i-1)*36)
-    btn.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-    btn.Text = cat
-    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
-    btn.Font = Enum.Font.Gotham
-    btn.TextSize = 13
-    btn.Parent = Sidebar
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-    categoryButtons[cat] = btn
-
-    btn.MouseButton1Click:Connect(function()
-        for _, b in pairs(categoryButtons) do
-            b.BackgroundColor3 = Color3.fromRGB(28, 28, 36)
-            b.TextColor3 = Color3.fromRGB(200, 200, 200)
-        end
-        btn.BackgroundColor3 = Color3.fromRGB(140, 90, 255)
-        btn.TextColor3 = Color3.new(1,1,1)
-        showCategory(cat)
-    end)
-end
-
--- default to Combat
-categoryButtons["Combat"].BackgroundColor3 = Color3.fromRGB(140, 90, 255)
-categoryButtons["Combat"].TextColor3 = Color3.new(1,1,1)
-showCategory("Combat")
-
-Close.MouseButton1Click:Connect(function()
-    Main.Visible = false
+LogoBtn.MouseButton1Click:Connect(function()
+    MainContainer.Visible = not MainContainer.Visible
 end)
 
 UIS.InputBegan:Connect(function(input, gpe)
     if gpe then return end
     if input.KeyCode == Enum.KeyCode.RightShift then
-        Main.Visible = not Main.Visible
+        MainContainer.Visible = not MainContainer.Visible
     end
 end)
 
+local function createPanel(name, x)
+    local panel = Instance.new("Frame")
+    panel.Size = UDim2.new(0, 140, 0, 300)
+    panel.Position = UDim2.new(0, x, 0, 0)
+    panel.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
+    panel.BorderSizePixel = 0
+    panel.Parent = MainContainer
+    Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 6)
+
+    local header = Instance.new("TextLabel")
+    header.Size = UDim2.new(1, 0, 0, 28)
+    header.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
+    header.Text = name
+    header.TextColor3 = Color3.fromRGB(220, 220, 220)
+    header.Font = Enum.Font.GothamBold
+    header.TextSize = 12
+    header.Parent = panel
+    Instance.new("UICorner", header).CornerRadius = UDim.new(0, 6)
+
+    local list = Instance.new("ScrollingFrame")
+    list.Size = UDim2.new(1, -8, 1, -36)
+    list.Position = UDim2.new(0, 4, 0, 32)
+    list.BackgroundTransparency = 1
+    list.ScrollBarThickness = 3
+    list.ScrollBarImageColor3 = Color3.fromRGB(80, 80, 90)
+    list.CanvasSize = UDim2.new(0, 0, 0, 0)
+    list.Parent = panel
+
+    local layout = Instance.new("UIListLayout")
+    layout.Padding = UDim.new(0, 4)
+    layout.Parent = list
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        list.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 4)
+    end)
+
+    return panel, list
+end
+
+local combatPanel, combatList = createPanel("Combat", 0)
+local visualsPanel, visualsList = createPanel("Visuals", 150)
+local miscPanel, miscList = createPanel("Misc", 300)
+
+local function addModule(parent, name, defaultOn, callback)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 28)
+    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(28, 28, 34)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(230, 230, 230)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 12
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.Parent = parent
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
+
+    local pad = Instance.new("UIPadding")
+    pad.PaddingLeft = UDim.new(0, 8)
+    pad.Parent = btn
+
+    local state = defaultOn
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.BackgroundColor3 = state and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(28, 28, 34)
+        if callback then callback(state) end
+    end)
+    return btn
+end
+
+addModule(combatList, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
+addModule(combatList, "Headshot", true, function(v) getgenv().Aura.Headshot = v end)
+addModule(combatList, "Auto Rate", true, function(v) getgenv().Aura.AutoRate = v end)
+
+-- placeholders for future
+addModule(visualsList, "ESP", false, function() end)
+addModule(visualsList, "Tracers", false, function() end)
+addModule(visualsList, "NameTags", false, function() end)
+addModule(miscList, "Speed", false, function() end)
+addModule(miscList, "No Clip", false, function() end)
+
+-- rest of aura logic stays the same
 local function isEnemy(model)
     if not model or not model:IsA("Model") then return false end
     local hum = model:FindFirstChildOfClass("Humanoid")
@@ -437,4 +283,4 @@ task.spawn(function()
     end
 end)
 
-print("Anubis loaded - RightShift to toggle")
+print("Grok Zombie Rush loaded - logo button or RightShift")
