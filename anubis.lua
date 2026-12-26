@@ -419,32 +419,38 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Proximity Speed
+-- Proximity Speed with 1s linger
+local speedLingerUntil = 0
 task.spawn(function()
     while true do
-        local shouldSpeed = false
+        local now = tick()
+        local inRange = false
         if getgenv().Speed and LP.Character and LP.Character:FindFirstChild("HumanoidRootPart") then
             local root = LP.Character.HumanoidRootPart.Position
             for _, model in pairs(collectTargets()) do
                 local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso")
                 if part and (root - part.Position).Magnitude <= getgenv().SpeedRange then
-                    shouldSpeed = true
+                    inRange = true
                     break
                 end
             end
             for _, plr in pairs(Players:GetPlayers()) do
                 if plr ~= LP and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
                     if (root - plr.Character.HumanoidRootPart.Position).Magnitude <= getgenv().SpeedRange then
-                        shouldSpeed = true
+                        inRange = true
                         break
                     end
                 end
             end
+            if inRange then
+                speedLingerUntil = now + 1
+            end
         end
+        local shouldSpeed = getgenv().Speed and (inRange or now < speedLingerUntil)
         if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
             LP.Character.Humanoid.WalkSpeed = shouldSpeed and getgenv().SpeedValue or 16
         end
-        task.wait(0.1)
+        task.wait(0.05)
     end
 end)
 
@@ -462,7 +468,7 @@ task.spawn(function()
     end
 end)
 
--- Visuals
+-- Visuals (tracers + nametags = bosses only)
 local highlights = {}
 local tracers = {}
 local nametags = {}
@@ -487,6 +493,7 @@ RunService.RenderStepped:Connect(function()
     local currentESP = {}
     local currentBoss = {}
 
+    -- ESP for all enemies
     for _, model in pairs(allTargets) do
         currentESP[model] = true
         local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
@@ -511,6 +518,7 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
+    -- Tracers + NameTags for bosses only
     for _, model in pairs(bosses) do
         currentBoss[model] = true
         local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
@@ -543,8 +551,8 @@ RunService.RenderStepped:Connect(function()
         if getgenv().NameTags then
             if not nametags[model] then
                 local bb = Instance.new("BillboardGui")
-                bb.Size = UDim2.new(0, 100, 0, 30)
-                bb.StudsOffset = Vector3.new(0, 3, 0)
+                bb.Size = UDim2.new(0, 120, 0, 28)
+                bb.StudsOffset = Vector3.new(0, 3.5, 0)
                 bb.AlwaysOnTop = true
                 bb.Adornee = part
                 bb.Parent = model
@@ -552,9 +560,10 @@ RunService.RenderStepped:Connect(function()
                 label.Size = UDim2.new(1, 0, 1, 0)
                 label.BackgroundTransparency = 1
                 label.Text = model.Name
-                label.TextColor3 = Color3.fromRGB(255, 80, 80)
+                label.TextColor3 = Color3.fromRGB(255, 100, 100)
                 label.Font = Enum.Font.GothamBold
                 label.TextSize = 14
+                label.TextStrokeTransparency = 0.5
                 label.Parent = bb
                 nametags[model] = bb
             end
@@ -566,6 +575,7 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
+    -- Cleanup
     for model, h in pairs(highlights) do
         if not currentESP[model] then
             h:Destroy()
