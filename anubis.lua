@@ -16,6 +16,7 @@ getgenv().NameTags = false
 getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
+getgenv().Debug = false
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
@@ -23,6 +24,16 @@ local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
+
+-- Debug system
+local debugLog = {}
+local function dprint(...)
+    if not getgenv().Debug then return end
+    local msg = table.concat({...}, " ")
+    table.insert(debugLog, os.date("%H:%M:%S") .. " | " .. msg)
+    if #debugLog > 100 then table.remove(debugLog, 1) end
+    print("[Grok Debug] " .. msg)
+end
 
 -- Fake loading (full black)
 local LoadingGui = Instance.new("ScreenGui")
@@ -208,6 +219,27 @@ addModule(visualsList, "Kill Effects", true, function(v) getgenv().KillEffects =
 
 addModule(miscList, "Speed", false, function(v) getgenv().Speed = v end)
 addModule(miscList, "No Clip", false, function(v) getgenv().NoClip = v end)
+addModule(miscList, "Debug", false, function(v) getgenv().Debug = v end)
+
+-- Copy debug log button
+local copyBtn = Instance.new("TextButton")
+copyBtn.Size = UDim2.new(1, 0, 0, 22)
+copyBtn.BackgroundColor3 = Color3.fromRGB(40, 80, 160)
+copyBtn.Text = "Copy Debug"
+copyBtn.TextColor3 = Color3.fromRGB(220, 220, 220)
+copyBtn.Font = Enum.Font.Gotham
+copyBtn.TextSize = 11
+copyBtn.Parent = miscList
+Instance.new("UICorner", copyBtn).CornerRadius = UDim.new(0, 4)
+copyBtn.MouseButton1Click:Connect(function()
+    local full = table.concat(debugLog, "\n")
+    if setclipboard then
+        setclipboard(full)
+        dprint("Debug log copied to clipboard")
+    else
+        print(full)
+    end
+end)
 
 local function isBoss(model)
     if not model or not model:IsA("Model") then return false end
@@ -295,13 +327,17 @@ local function fireGun(tool, t)
                 Vector3.new(0, 1, 0)
             }}
         })
+        dprint("Gun fired at", t.model.Name)
     end)
     pcall(function() tool:Activate() end)
 end
 
 local function fireMelee(tool, t)
     local meleeController = tool:FindFirstChild("MeleeController") or tool:FindFirstChild("phantomController") or tool:FindFirstChild("phantomController ")
-    if not meleeController then return end
+    if not meleeController then
+        dprint("No melee controller on", tool.Name)
+        return
+    end
 
     local remoteFunction = meleeController:FindFirstChild("RemoteFunction")
     local remoteEvent = meleeController:FindFirstChild("RemoteEvent")
@@ -310,13 +346,16 @@ local function fireMelee(tool, t)
     local direction = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.CFrame.LookVector or Vector3.new(0, 0, -1)
 
     if remoteFunction then
-        pcall(function()
+        local success, err = pcall(function()
             remoteFunction:InvokeServer({
                 Name = tool.Name,
                 HumanoidsFound = {t.hum},
                 Direction = direction
             })
         end)
+        dprint("Melee Invoke", success and "ok" or ("failed: " .. tostring(err)), "on", t.model.Name)
+    else
+        dprint("No RemoteFunction on melee")
     end
 
     if remoteEvent then
@@ -575,13 +614,18 @@ task.spawn(function()
             if tool then
                 local t = getClosest()
                 if t then
+                    dprint("Targeting", t.model.Name, "with", tool.Name)
                     if tool:FindFirstChild("GunController") then
                         fireGun(tool, t)
                     else
                         fireMelee(tool, t)
                     end
                     fireCount = fireCount + 1
+                else
+                    dprint("No target found")
                 end
+            else
+                dprint("No tool equipped")
             end
         end
         task.wait(math.max(currentRate, getgenv().Aura.MinRate))
