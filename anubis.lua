@@ -1,4 +1,4 @@
--- Grok Zombie Rush | Vape-style multi-panel ClickGUI
+-- Grok Zombie Rush | Vape-style multi-panel ClickGUI (mobile fixed)
 getgenv().Aura = {
     Enabled = false,
     Range = 99999,
@@ -21,19 +21,18 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = game:GetService("CoreGui")
 
--- Mobile toggle button (tiny logo top-right)
 local LogoBtn = Instance.new("ImageButton")
-LogoBtn.Size = UDim2.new(0, 36, 0, 36)
-LogoBtn.Position = UDim2.new(1, -46, 0, 10)
-LogoBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-LogoBtn.Image = "rbxassetid://7733658504" -- placeholder grok-like icon, change if you have one
-LogoBtn.ImageColor3 = Color3.fromRGB(140, 90, 255)
+LogoBtn.Size = UDim2.new(0, 32, 0, 32)
+LogoBtn.Position = UDim2.new(1, -42, 0, 8)
+LogoBtn.BackgroundColor3 = Color3.fromRGB(22, 22, 28)
+LogoBtn.Image = "rbxassetid://7733658504"
+LogoBtn.ImageColor3 = Color3.fromRGB(160, 110, 255)
 LogoBtn.Parent = ScreenGui
 Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(0, 8)
 
 local MainContainer = Instance.new("Frame")
-MainContainer.Size = UDim2.new(0, 980, 0, 320)
-MainContainer.Position = UDim2.new(0.5, -490, 0.5, -160)
+MainContainer.Size = UDim2.new(0, 360, 0, 280)
+MainContainer.Position = UDim2.new(0.5, -180, 0.3, 0)
 MainContainer.BackgroundTransparency = 1
 MainContainer.Visible = false
 MainContainer.Parent = ScreenGui
@@ -51,7 +50,7 @@ end)
 
 local function createPanel(name, x)
     local panel = Instance.new("Frame")
-    panel.Size = UDim2.new(0, 140, 0, 300)
+    panel.Size = UDim2.new(0, 110, 0, 260)
     panel.Position = UDim2.new(0, x, 0, 0)
     panel.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
     panel.BorderSizePixel = 0
@@ -59,7 +58,7 @@ local function createPanel(name, x)
     Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 6)
 
     local header = Instance.new("TextLabel")
-    header.Size = UDim2.new(1, 0, 0, 28)
+    header.Size = UDim2.new(1, 0, 0, 26)
     header.BackgroundColor3 = Color3.fromRGB(14, 14, 18)
     header.Text = name
     header.TextColor3 = Color3.fromRGB(220, 220, 220)
@@ -69,16 +68,16 @@ local function createPanel(name, x)
     Instance.new("UICorner", header).CornerRadius = UDim.new(0, 6)
 
     local list = Instance.new("ScrollingFrame")
-    list.Size = UDim2.new(1, -8, 1, -36)
-    list.Position = UDim2.new(0, 4, 0, 32)
+    list.Size = UDim2.new(1, -6, 1, -32)
+    list.Position = UDim2.new(0, 3, 0, 28)
     list.BackgroundTransparency = 1
-    list.ScrollBarThickness = 3
-    list.ScrollBarImageColor3 = Color3.fromRGB(80, 80, 90)
+    list.ScrollBarThickness = 2
+    list.ScrollBarImageColor3 = Color3.fromRGB(90, 90, 100)
     list.CanvasSize = UDim2.new(0, 0, 0, 0)
     list.Parent = panel
 
     local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0, 4)
+    layout.Padding = UDim.new(0, 3)
     layout.Parent = list
     layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
         list.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 4)
@@ -88,23 +87,23 @@ local function createPanel(name, x)
 end
 
 local combatPanel, combatList = createPanel("Combat", 0)
-local visualsPanel, visualsList = createPanel("Visuals", 150)
-local miscPanel, miscList = createPanel("Misc", 300)
+local visualsPanel, visualsList = createPanel("Visuals", 120)
+local miscPanel, miscList = createPanel("Misc", 240)
 
 local function addModule(parent, name, defaultOn, callback)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 28)
+    btn.Size = UDim2.new(1, 0, 0, 26)
     btn.BackgroundColor3 = defaultOn and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(28, 28, 34)
     btn.Text = name
     btn.TextColor3 = Color3.fromRGB(230, 230, 230)
     btn.Font = Enum.Font.Gotham
-    btn.TextSize = 12
+    btn.TextSize = 11
     btn.TextXAlignment = Enum.TextXAlignment.Left
     btn.Parent = parent
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
 
     local pad = Instance.new("UIPadding")
-    pad.PaddingLeft = UDim.new(0, 8)
+    pad.PaddingLeft = UDim.new(0, 6)
     pad.Parent = btn
 
     local state = defaultOn
@@ -120,14 +119,13 @@ addModule(combatList, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
 addModule(combatList, "Headshot", true, function(v) getgenv().Aura.Headshot = v end)
 addModule(combatList, "Auto Rate", true, function(v) getgenv().Aura.AutoRate = v end)
 
--- placeholders for future
 addModule(visualsList, "ESP", false, function() end)
 addModule(visualsList, "Tracers", false, function() end)
 addModule(visualsList, "NameTags", false, function() end)
+
 addModule(miscList, "Speed", false, function() end)
 addModule(miscList, "No Clip", false, function() end)
 
--- rest of aura logic stays the same
 local function isEnemy(model)
     if not model or not model:IsA("Model") then return false end
     local hum = model:FindFirstChildOfClass("Humanoid")
@@ -283,4 +281,4 @@ task.spawn(function()
     end
 end)
 
-print("Grok Zombie Rush loaded - logo button or RightShift")
+print("Grok Zombie Rush loaded")
