@@ -17,11 +17,13 @@ getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().Debug = false
+getgenv().Webhook = "" -- paste your discord webhook here if you want
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
@@ -33,6 +35,15 @@ local function dprint(...)
     table.insert(debugLog, os.date("%H:%M:%S") .. " | " .. msg)
     if #debugLog > 100 then table.remove(debugLog, 1) end
     print("[Grok Debug] " .. msg)
+end
+
+local function sendWebhook(text)
+    if getgenv().Webhook == "" or not getgenv().Webhook then return end
+    pcall(function()
+        HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({
+            content = "```\n" .. text .. "\n```"
+        }), Enum.HttpContentType.ApplicationJson)
+    end)
 end
 
 -- Fake loading (full black)
@@ -239,6 +250,7 @@ copyBtn.MouseButton1Click:Connect(function()
     else
         print(full)
     end
+    sendWebhook(full)
 end)
 
 local function isBoss(model)
@@ -254,6 +266,12 @@ local function isBoss(model)
     local n = string.lower(model.Name)
     if string.find(n, "boss") or string.find(n, "phantom") or string.find(n, "slime") or string.find(n, "king") then return true end
     return false
+end
+
+local function isNamedBoss(model)
+    if not model then return false end
+    local n = model.Name
+    return n == "Slime Zombie" or n == "Zombie King" or n == "Super Phantom"
 end
 
 local function isEnemy(model)
@@ -492,6 +510,7 @@ RunService.RenderStepped:Connect(function()
     local bosses = collectBosses()
     local currentESP = {}
     local currentBoss = {}
+    local currentNamedBoss = {}
 
     -- ESP for all enemies
     for _, model in pairs(allTargets) do
@@ -520,13 +539,16 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
-    -- Tracers + NameTags for bosses only
+    -- Tracers for all bosses, NameTags only for named bosses
     for _, model in pairs(bosses) do
         if model and model.Parent then
             currentBoss[model] = true
+            if isNamedBoss(model) then
+                currentNamedBoss[model] = true
+            end
             local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
             if part then
-                -- Tracers
+                -- Tracers (all bosses)
                 if getgenv().Tracers and Drawing then
                     if not tracers[model] then
                         local line = Drawing.new("Line")
@@ -551,8 +573,8 @@ RunService.RenderStepped:Connect(function()
                     end
                 end
 
-                -- NameTags
-                if getgenv().NameTags then
+                -- NameTags only for Slime Zombie / Zombie King / Super Phantom
+                if getgenv().NameTags and isNamedBoss(model) then
                     if not nametags[model] then
                         local bb = Instance.new("BillboardGui")
                         bb.Size = UDim2.new(0, 140, 0, 30)
@@ -582,7 +604,7 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
-    -- Cleanup dead/removed
+    -- Cleanup
     for model, h in pairs(highlights) do
         if not currentESP[model] or not model.Parent then
             if h and h.Parent then h:Destroy() end
@@ -596,7 +618,7 @@ RunService.RenderStepped:Connect(function()
         end
     end
     for model, n in pairs(nametags) do
-        if not currentBoss[model] or not model.Parent then
+        if not currentNamedBoss[model] or not model.Parent then
             if n and n.Parent then n:Destroy() end
             nametags[model] = nil
         end
