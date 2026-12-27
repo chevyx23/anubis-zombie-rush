@@ -1,0 +1,12 @@
+    bodyLabel.Text = body or ""
+    bodyLabel.TextColor3 = Color3.fromRGB(190, 190, 190)
+    bodyLabel.Font = Enum.Font.SourceSans
+    bodyLabel.TextSize = 10
+    bodyLabel.TextXAlignment = Enum.TextXAlignment.Left
+    bodyLabel.TextWrapped = true
+    bodyLabel.Parent = notif
+    local barBg = Instance.new("Frame")
+    barBg.Size = UDim2.new(1, -4, 0, 2)
+    barBg.Position = UDim2.new(0, 2, 1, -3)
+    barBg.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    barBg.BackgroundTransparency = 0.4
