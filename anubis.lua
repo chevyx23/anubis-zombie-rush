@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Fake loading + Vape-style GUI
+-- Black and white Grok theme
 
 repeat task.wait() until game:IsLoaded()
 
@@ -652,7 +652,7 @@ task.spawn(function()
     end
 end)
 
--- Vape-style GUI (pink enabled)
+-- Black and white Grok GUI
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
@@ -662,10 +662,10 @@ ScreenGui.Parent = LP:WaitForChild("PlayerGui")
 local SearchBar = Instance.new("TextBox")
 SearchBar.Size = UDim2.new(0, 140, 0, 20)
 SearchBar.Position = UDim2.new(0.5, -70, 0, 6)
-SearchBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+SearchBar.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
 SearchBar.Text = ""
 SearchBar.PlaceholderText = "Search"
-SearchBar.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+SearchBar.PlaceholderColor3 = Color3.fromRGB(90, 90, 90)
 SearchBar.TextColor3 = Color3.fromRGB(255, 255, 255)
 SearchBar.Font = Enum.Font.Gotham
 SearchBar.TextSize = 11
@@ -673,13 +673,13 @@ SearchBar.ClearTextOnFocus = false
 SearchBar.Parent = ScreenGui
 
 local searchCorner = Instance.new("UICorner") searchCorner.CornerRadius = UDim.new(0, 3) searchCorner.Parent = SearchBar
-local searchStroke = Instance.new("UIStroke") searchStroke.Color = Color3.fromRGB(40, 40, 40) searchStroke.Thickness = 1 searchStroke.Parent = SearchBar
+local searchStroke = Instance.new("UIStroke") searchStroke.Color = Color3.fromRGB(35, 35, 35) searchStroke.Thickness = 1 searchStroke.Parent = SearchBar
 
 local Sidebar = Instance.new("Frame")
 Sidebar.Size = UDim2.new(0, 100, 0, 0)
 Sidebar.AutomaticSize = Enum.AutomaticSize.Y
 Sidebar.Position = UDim2.new(0, 4, 0, 32)
-Sidebar.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+Sidebar.BackgroundColor3 = Color3.fromRGB(6, 6, 6)
 Sidebar.BorderSizePixel = 0
 Sidebar.Parent = ScreenGui
 
@@ -690,7 +690,7 @@ local sideList = Instance.new("UIListLayout") sideList.Padding = UDim.new(0, 1) 
 
 local GrokTitle = Instance.new("TextLabel")
 GrokTitle.Size = UDim2.new(1, 0, 0, 18)
-GrokTitle.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+GrokTitle.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 GrokTitle.Text = "GROK 4.7"
 GrokTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 GrokTitle.Font = Enum.Font.GothamBold
@@ -701,9 +701,9 @@ GrokTitle.Parent = Sidebar
 local function createCategoryButton(name, panel, order)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 18)
-    btn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+    btn.BackgroundColor3 = Color3.fromRGB(6, 6, 6)
     btn.Text = name
-    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.TextColor3 = Color3.fromRGB(210, 210, 210)
     btn.Font = Enum.Font.Gotham
     btn.TextSize = 11
     btn.TextXAlignment = Enum.TextXAlignment.Center
@@ -723,7 +723,7 @@ local function createPanel(name, x)
     panel.Size = UDim2.new(0, 130, 0, 0)
     panel.AutomaticSize = Enum.AutomaticSize.Y
     panel.Position = UDim2.new(0, x, 0, 32)
-    panel.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
+    panel.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
     panel.BorderSizePixel = 0
     panel.Parent = ScreenGui
 
@@ -732,7 +732,7 @@ local function createPanel(name, x)
 
     local title = Instance.new("TextLabel")
     title.Size = UDim2.new(1, 0, 0, 18)
-    title.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+    title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
     title.Text = name
     title.TextColor3 = Color3.fromRGB(255, 255, 255)
     title.Font = Enum.Font.GothamBold
@@ -769,9 +769,9 @@ local function createToggle(parent, name, callback)
 
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 1, 0)
-    btn.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
+    btn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
     btn.Text = name
-    btn.TextColor3 = Color3.fromRGB(210, 210, 210)
+    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
     btn.Font = Enum.Font.Gotham
     btn.TextSize = 11
     btn.TextXAlignment = Enum.TextXAlignment.Center
@@ -783,8 +783,8 @@ local function createToggle(parent, name, callback)
     local enabled = false
     btn.MouseButton1Click:Connect(function()
         enabled = not enabled
-        btn.BackgroundColor3 = enabled and Color3.fromRGB(255, 80, 180) or Color3.fromRGB(16, 16, 16)
-        btn.TextColor3 = enabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(210, 210, 210)
+        btn.BackgroundColor3 = enabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(12, 12, 12)
+        btn.TextColor3 = enabled and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(220, 220, 220)
         callback(enabled)
     end)
 
