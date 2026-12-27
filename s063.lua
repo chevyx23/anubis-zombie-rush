@@ -1,0 +1,1 @@
+                        local bb = Instance.new("BillboardGui") bb.Size = UDim2.new(0, 100, 0, 20) bb.StudsOffset = Vector3.new(0, 3.2, 0) bb.AlwaysOnTop = true bb.MaxDistance = 400 bb.Adornee = part bb.Parent = model
