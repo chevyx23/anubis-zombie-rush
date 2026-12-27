@@ -2,8 +2,8 @@
 repeat task.wait() until game:IsLoaded()
 
 local chunks = {}
-for i = 0, 92 do
-    table.insert(chunks, string.format("s%03d.lua", i))
+for i = 0, 10 do
+    table.insert(chunks, string.format("c%02d.lua", i))
 end
 
 local full = {}
