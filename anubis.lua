@@ -1,4 +1,14 @@
--- Grok Zombie Rush
+-- Grok Zombie Rush - Full Vape GUI
+repeat task.wait() until game:IsLoaded()
+
+shared.VapeExecuted = true
+shared.VapePrivate = false
+shared.discord_code = "voidware"
+
+local GuiLibrary = loadstring(game:HttpGet("https://raw.githubusercontent.com/VapeVoidware/vapevoidware/main/GuiLibrary.lua"))()
+shared.GuiLibrary = GuiLibrary
+
+-- Core features from previous
 getgenv().Aura = {
     Enabled = false,
     Range = 99999,
@@ -11,7 +21,6 @@ getgenv().Aura = {
 getgenv().Speed = false
 getgenv().NoClip = false
 getgenv().Fly = false
-getgenv().FlySpeed = 1
 getgenv().ESP = false
 getgenv().Tracers = false
 getgenv().NameTags = false
@@ -29,7 +38,7 @@ local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
--- Debug system (errors only to webhook)
+-- Debug
 local debugLog = {}
 local function dprint(...)
     if not getgenv().Debug then return end
@@ -40,7 +49,7 @@ local function dprint(...)
 end
 
 local function sendError(text)
-    if getgenv().Webhook == "" or not getgenv().Webhook then return end
+    if getgenv().Webhook == "" then return end
     pcall(function()
         HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({
             content = "**Grok Error**\n```\n" .. text .. "\n```"
@@ -48,7 +57,7 @@ local function sendError(text)
     end)
 end
 
--- Silent auto-tuner (always on)
+-- Auto-tuner
 local lastHealth = {}
 local damageTicks = 0
 local noDamageTicks = 0
@@ -80,7 +89,7 @@ task.spawn(function()
     end
 end)
 
--- Infinite Yield Fly (skidded)
+-- IY Fly (kept)
 local FLYING = false
 local QEfly = true
 local iyflyspeed = 1
@@ -154,24 +163,15 @@ local function sFLY()
                 humanoid.PlatformStand = true
                 if CONTROL.L + CONTROL.R ~= 0 or CONTROL.F + CONTROL.B ~= 0 or CONTROL.Q + CONTROL.E ~= 0 then
                     SPEED = 50
-                elseif not (CONTROL.L + CONTROL.R ~= 0 or CONTROL.F + CONTROL.B ~= 0 or CONTROL.Q + CONTROL.E ~= 0) and SPEED ~= 0 then
-                    SPEED = 50
-                elseif (CONTROL.L + CONTROL.R) == 0 and (CONTROL.F + CONTROL.B) == 0 and (CONTROL.Q + CONTROL.E) == 0 and SPEED ~= 0 then
-                    SPEED = 0
                 end
                 if (CONTROL.L + CONTROL.R) ~= 0 or (CONTROL.F + CONTROL.B) ~= 0 or (CONTROL.Q + CONTROL.E) ~= 0 then
                     BV.Velocity = ((workspace.CurrentCamera.CFrame.LookVector * (CONTROL.F + CONTROL.B)) + ((workspace.CurrentCamera.CFrame * CFrame.new(CONTROL.L + CONTROL.R, (CONTROL.F + CONTROL.B + CONTROL.Q + CONTROL.E) * 0.2, 0).p) - workspace.CurrentCamera.CFrame.p)) * SPEED
                     lCONTROL = {F = CONTROL.F, B = CONTROL.B, L = CONTROL.L, R = CONTROL.R}
-                elseif (CONTROL.L + CONTROL.R) == 0 and (CONTROL.F + CONTROL.B) == 0 and (CONTROL.Q + CONTROL.E) == 0 and SPEED ~= 0 then
-                    BV.Velocity = ((workspace.CurrentCamera.CFrame.LookVector * (lCONTROL.F + lCONTROL.B)) + ((workspace.CurrentCamera.CFrame * CFrame.new(lCONTROL.L + lCONTROL.R, (lCONTROL.F + lCONTROL.B + CONTROL.Q + CONTROL.E) * 0.2, 0).p) - workspace.CurrentCamera.CFrame.p)) * SPEED
                 else
                     BV.Velocity = Vector3.new(0, 0, 0)
                 end
                 BG.CFrame = workspace.CurrentCamera.CFrame
             until not FLYING
-            CONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
-            lCONTROL = {F = 0, B = 0, L = 0, R = 0, Q = 0, E = 0}
-            SPEED = 0
             BG:Destroy()
             BV:Destroy()
             if humanoid then humanoid.PlatformStand = false end
@@ -180,36 +180,22 @@ local function sFLY()
 
     flyKeyDown = UIS.InputBegan:Connect(function(input, processed)
         if processed then return end
-        if input.KeyCode == Enum.KeyCode.W then
-            CONTROL.F = iyflyspeed
-        elseif input.KeyCode == Enum.KeyCode.S then
-            CONTROL.B = -iyflyspeed
-        elseif input.KeyCode == Enum.KeyCode.A then
-            CONTROL.L = -iyflyspeed
-        elseif input.KeyCode == Enum.KeyCode.D then
-            CONTROL.R = iyflyspeed
-        elseif input.KeyCode == Enum.KeyCode.E and QEfly then
-            CONTROL.Q = iyflyspeed * 2
-        elseif input.KeyCode == Enum.KeyCode.Q and QEfly then
-            CONTROL.E = -iyflyspeed * 2
-        end
+        if input.KeyCode == Enum.KeyCode.W then CONTROL.F = iyflyspeed
+        elseif input.KeyCode == Enum.KeyCode.S then CONTROL.B = -iyflyspeed
+        elseif input.KeyCode == Enum.KeyCode.A then CONTROL.L = -iyflyspeed
+        elseif input.KeyCode == Enum.KeyCode.D then CONTROL.R = iyflyspeed
+        elseif input.KeyCode == Enum.KeyCode.E and QEfly then CONTROL.Q = iyflyspeed * 2
+        elseif input.KeyCode == Enum.KeyCode.Q and QEfly then CONTROL.E = -iyflyspeed * 2 end
     end)
 
     flyKeyUp = UIS.InputEnded:Connect(function(input, processed)
         if processed then return end
-        if input.KeyCode == Enum.KeyCode.W then
-            CONTROL.F = 0
-        elseif input.KeyCode == Enum.KeyCode.S then
-            CONTROL.B = 0
-        elseif input.KeyCode == Enum.KeyCode.A then
-            CONTROL.L = 0
-        elseif input.KeyCode == Enum.KeyCode.D then
-            CONTROL.R = 0
-        elseif input.KeyCode == Enum.KeyCode.E then
-            CONTROL.Q = 0
-        elseif input.KeyCode == Enum.KeyCode.Q then
-            CONTROL.E = 0
-        end
+        if input.KeyCode == Enum.KeyCode.W then CONTROL.F = 0
+        elseif input.KeyCode == Enum.KeyCode.S then CONTROL.B = 0
+        elseif input.KeyCode == Enum.KeyCode.A then CONTROL.L = 0
+        elseif input.KeyCode == Enum.KeyCode.D then CONTROL.R = 0
+        elseif input.KeyCode == Enum.KeyCode.E then CONTROL.Q = 0
+        elseif input.KeyCode == Enum.KeyCode.Q then CONTROL.E = 0 end
     end)
     FLY()
 end
@@ -222,11 +208,6 @@ local function mobilefly()
     local root = getRoot(char)
     if not root then return end
 
-    local camera = workspace.CurrentCamera
-    local v3none = Vector3.new()
-    local v3zero = Vector3.new(0, 0, 0)
-    local v3inf = Vector3.new(9e9, 9e9, 9e9)
-
     local controlModule
     pcall(function()
         controlModule = require(LP.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
@@ -236,41 +217,34 @@ local function mobilefly()
     local bv = Instance.new("BodyVelocity")
     bv.Name = velocityHandlerName
     bv.Parent = root
-    bv.MaxForce = v3zero
-    bv.Velocity = v3zero
+    bv.MaxForce = Vector3.new(0,0,0)
+    bv.Velocity = Vector3.new(0,0,0)
 
     local bg = Instance.new("BodyGyro")
     bg.Name = gyroHandlerName
     bg.Parent = root
-    bg.MaxTorque = v3inf
+    bg.MaxTorque = Vector3.new(9e9,9e9,9e9)
     bg.P = 1000
     bg.D = 50
 
     mobileflyhand = RunService.RenderStepped:Connect(function()
         root = getRoot(LP.Character)
-        camera = workspace.CurrentCamera
-        if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") and root and root:FindFirstChild(velocityHandlerName) and root:FindFirstChild(gyroHandlerName) then
+        local camera = workspace.CurrentCamera
+        if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") and root and root:FindFirstChild(velocityHandlerName) then
             local humanoid = LP.Character:FindFirstChildOfClass("Humanoid")
             local VelocityHandler = root:FindFirstChild(velocityHandlerName)
             local GyroHandler = root:FindFirstChild(gyroHandlerName)
-
-            VelocityHandler.MaxForce = v3inf
-            GyroHandler.MaxTorque = v3inf
+            VelocityHandler.MaxForce = Vector3.new(9e9,9e9,9e9)
+            GyroHandler.MaxTorque = Vector3.new(9e9,9e9,9e9)
             humanoid.PlatformStand = true
             GyroHandler.CFrame = camera.CFrame
-            VelocityHandler.Velocity = v3none
+            VelocityHandler.Velocity = Vector3.new()
 
             local direction = controlModule:GetMoveVector()
-            if direction.X > 0 then
+            if direction.X ~= 0 then
                 VelocityHandler.Velocity = VelocityHandler.Velocity + camera.CFrame.RightVector * (direction.X * (iyflyspeed * 50))
             end
-            if direction.X < 0 then
-                VelocityHandler.Velocity = VelocityHandler.Velocity + camera.CFrame.RightVector * (direction.X * (iyflyspeed * 50))
-            end
-            if direction.Z > 0 then
-                VelocityHandler.Velocity = VelocityHandler.Velocity - camera.CFrame.LookVector * (direction.Z * (iyflyspeed * 50))
-            end
-            if direction.Z < 0 then
+            if direction.Z ~= 0 then
                 VelocityHandler.Velocity = VelocityHandler.Velocity - camera.CFrame.LookVector * (direction.Z * (iyflyspeed * 50))
             end
         end
@@ -279,226 +253,13 @@ end
 
 local function toggleFly(on)
     if on then
-        if UIS.TouchEnabled then
-            mobilefly()
-        else
-            NOFLY()
-            task.wait()
-            sFLY()
-        end
+        if UIS.TouchEnabled then mobilefly() else NOFLY() task.wait() sFLY() end
     else
-        if UIS.TouchEnabled then
-            unmobilefly()
-        else
-            NOFLY()
-        end
+        if UIS.TouchEnabled then unmobilefly() else NOFLY() end
     end
 end
 
--- Fake loading (full black)
-local LoadingGui = Instance.new("ScreenGui")
-LoadingGui.Name = "GrokLoading"
-LoadingGui.ResetOnSpawn = false
-LoadingGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-LoadingGui.DisplayOrder = 999
-LoadingGui.IgnoreGuiInset = true
-LoadingGui.Parent = game:GetService("CoreGui")
-
-local LoadingFrame = Instance.new("Frame")
-LoadingFrame.Size = UDim2.new(1, 0, 1, 0)
-LoadingFrame.Position = UDim2.new(0, 0, 0, 0)
-LoadingFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-LoadingFrame.BackgroundTransparency = 0
-LoadingFrame.BorderSizePixel = 0
-LoadingFrame.ZIndex = 10
-LoadingFrame.Parent = LoadingGui
-
-local WelcomeText = Instance.new("TextLabel")
-WelcomeText.Size = UDim2.new(1, 0, 0, 50)
-WelcomeText.Position = UDim2.new(0, 0, 0.4, 0)
-WelcomeText.BackgroundTransparency = 1
-WelcomeText.Text = "Welcome to Grok Zombie Rush by chevyx23"
-WelcomeText.TextColor3 = Color3.fromRGB(255, 255, 255)
-WelcomeText.Font = Enum.Font.GothamBold
-WelcomeText.TextSize = 22
-WelcomeText.TextTransparency = 1
-WelcomeText.ZIndex = 11
-WelcomeText.Parent = LoadingFrame
-
-local PoweredText = Instance.new("TextLabel")
-PoweredText.Size = UDim2.new(1, 0, 0, 40)
-PoweredText.Position = UDim2.new(0, 0, 0.35, 0)
-PoweredText.BackgroundTransparency = 1
-PoweredText.Text = "powered by grok 4.7"
-PoweredText.TextColor3 = Color3.fromRGB(180, 140, 255)
-PoweredText.Font = Enum.Font.GothamBold
-PoweredText.TextSize = 18
-PoweredText.TextTransparency = 1
-PoweredText.ZIndex = 11
-PoweredText.Parent = LoadingFrame
-
-local StatusText = Instance.new("TextLabel")
-StatusText.Size = UDim2.new(1, 0, 0, 30)
-StatusText.Position = UDim2.new(0, 0, 0.45, 0)
-StatusText.BackgroundTransparency = 1
-StatusText.Text = "loading modules..."
-StatusText.TextColor3 = Color3.fromRGB(255, 255, 255)
-StatusText.Font = Enum.Font.Gotham
-StatusText.TextSize = 16
-StatusText.TextTransparency = 1
-StatusText.ZIndex = 11
-StatusText.Parent = LoadingFrame
-
-local ProgressBg = Instance.new("Frame")
-ProgressBg.Size = UDim2.new(0, 260, 0, 6)
-ProgressBg.Position = UDim2.new(0.5, -130, 0.52, 0)
-ProgressBg.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-ProgressBg.BorderSizePixel = 0
-ProgressBg.BackgroundTransparency = 1
-ProgressBg.ZIndex = 11
-ProgressBg.Parent = LoadingFrame
-Instance.new("UICorner", ProgressBg).CornerRadius = UDim.new(1, 0)
-
-local ProgressFill = Instance.new("Frame")
-ProgressFill.Size = UDim2.new(0, 0, 1, 0)
-ProgressFill.BackgroundColor3 = Color3.fromRGB(160, 110, 255)
-ProgressFill.BorderSizePixel = 0
-ProgressFill.BackgroundTransparency = 1
-ProgressFill.ZIndex = 12
-ProgressFill.Parent = ProgressBg
-Instance.new("UICorner", ProgressFill).CornerRadius = UDim.new(1, 0)
-
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "GrokZR"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-ScreenGui.Parent = game:GetService("CoreGui")
-
-local LogoBtn = Instance.new("TextButton")
-LogoBtn.Size = UDim2.new(0, 36, 0, 36)
-LogoBtn.Position = UDim2.new(1, -46, 0, 8)
-LogoBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-LogoBtn.Text = "G"
-LogoBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-LogoBtn.Font = Enum.Font.GothamBold
-LogoBtn.TextSize = 20
-LogoBtn.ZIndex = 10
-LogoBtn.Parent = ScreenGui
-Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(1, 0)
-
-local ClickGui = Instance.new("Frame")
-ClickGui.Name = "ClickGui"
-ClickGui.Size = UDim2.new(1, 0, 1, 0)
-ClickGui.BackgroundTransparency = 1
-ClickGui.Visible = false
-ClickGui.Parent = ScreenGui
-
-LogoBtn.MouseButton1Click:Connect(function()
-    ClickGui.Visible = not ClickGui.Visible
-end)
-
-UIS.InputBegan:Connect(function(input, gpe)
-    if gpe then return end
-    if input.KeyCode == Enum.KeyCode.RightShift then
-        ClickGui.Visible = not ClickGui.Visible
-    end
-end)
-
-local function createWindow(name, posX)
-    local window = Instance.new("Frame")
-    window.Name = name
-    window.Size = UDim2.new(0, 180, 0, 30)
-    window.Position = UDim2.new(0, posX, 0.12, 0)
-    window.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-    window.BorderSizePixel = 0
-    window.Parent = ClickGui
-    Instance.new("UICorner", window).CornerRadius = UDim.new(0, 4)
-
-    local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, 0, 0, 28)
-    title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-    title.Text = "  " .. name
-    title.TextColor3 = Color3.fromRGB(210, 210, 210)
-    title.Font = Enum.Font.SourceSansBold
-    title.TextSize = 16
-    title.TextXAlignment = Enum.TextXAlignment.Left
-    title.Parent = window
-    Instance.new("UICorner", title).CornerRadius = UDim.new(0, 4)
-
-    local children = Instance.new("Frame")
-    children.Name = "Children"
-    children.Size = UDim2.new(1, 0, 0, 0)
-    children.Position = UDim2.new(0, 0, 0, 28)
-    children.BackgroundTransparency = 1
-    children.Parent = window
-
-    local layout = Instance.new("UIListLayout")
-    layout.SortOrder = Enum.SortOrder.LayoutOrder
-    layout.Padding = UDim.new(0, 1)
-    layout.Parent = children
-
-    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        local h = layout.AbsoluteContentSize.Y
-        children.Size = UDim2.new(1, 0, 0, h)
-        window.Size = UDim2.new(0, 180, 0, 28 + h)
-    end)
-
-    return children
-end
-
-local combatChildren = createWindow("Combat", 10)
-local visualsChildren = createWindow("Visuals", 200)
-local miscChildren = createWindow("Misc", 390)
-
-local function createModule(parent, name, defaultOn, callback)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -8, 0, 26)
-    btn.Position = UDim2.new(0, 4, 0, 0)
-    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(5, 134, 105) or Color3.fromRGB(26, 25, 26)
-    btn.Text = "  " .. name
-    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
-    btn.Font = Enum.Font.SourceSans
-    btn.TextSize = 15
-    btn.TextXAlignment = Enum.TextXAlignment.Left
-    btn.AutoButtonColor = false
-    btn.Parent = parent
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-
-    local state = defaultOn
-    btn.MouseButton1Click:Connect(function()
-        state = not state
-        btn.BackgroundColor3 = state and Color3.fromRGB(5, 134, 105) or Color3.fromRGB(26, 25, 26)
-        if callback then callback(state) end
-    end)
-    return btn
-end
-
-createModule(combatChildren, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
-
-createModule(visualsChildren, "ESP", false, function(v) getgenv().ESP = v end)
-createModule(visualsChildren, "Tracers", false, function(v) getgenv().Tracers = v end)
-createModule(visualsChildren, "NameTags", false, function(v) getgenv().NameTags = v end)
-createModule(visualsChildren, "Kill Effects", true, function(v) getgenv().KillEffects = v end)
-
-createModule(miscChildren, "Speed", false, function(v) getgenv().Speed = v end)
-createModule(miscChildren, "No Clip", false, function(v) getgenv().NoClip = v end)
-createModule(miscChildren, "Fly", false, function(v)
-    getgenv().Fly = v
-    toggleFly(v)
-end)
-createModule(miscChildren, "Debug", false, function(v) getgenv().Debug = v end)
-
--- Copy debug
-local copyBtn = createModule(miscChildren, "Copy Debug", false, function()
-    local full = table.concat(debugLog, "\n")
-    if setclipboard then
-        setclipboard(full)
-        dprint("Debug log copied")
-    else
-        print(full)
-    end
-end)
-
+-- Boss helpers (same as before)
 local function isBoss(model)
     if not model or not model:IsA("Model") then return false end
     local hum = model:FindFirstChildOfClass("Humanoid")
@@ -642,7 +403,7 @@ local function fireMelee(tool, t)
     pcall(function() tool:Activate() end)
 end
 
--- Boss kill effects
+-- Kill effects
 local trackedBosses = {}
 
 local function doKillEffect(model)
@@ -666,9 +427,7 @@ local function doKillEffect(model)
     particles.Rate = 80
     particles.Speed = NumberRange.new(10, 20)
     particles.Parent = part
-    task.delay(0.8, function()
-        particles:Destroy()
-    end)
+    task.delay(0.8, function() particles:Destroy() end)
 end
 
 RunService.Heartbeat:Connect(function()
@@ -679,20 +438,16 @@ RunService.Heartbeat:Connect(function()
             trackedBosses[model] = true
             local hum = model:FindFirstChildOfClass("Humanoid")
             if hum then
-                hum.Died:Connect(function()
-                    doKillEffect(model)
-                end)
+                hum.Died:Connect(function() doKillEffect(model) end)
             end
         end
     end
     for model in pairs(trackedBosses) do
-        if not current[model] then
-            trackedBosses[model] = nil
-        end
+        if not current[model] then trackedBosses[model] = nil end
     end
 end)
 
--- Proximity Speed with 0.5s linger
+-- Speed
 local speedLingerUntil = 0
 task.spawn(function()
     while true do
@@ -715,9 +470,7 @@ task.spawn(function()
                     end
                 end
             end
-            if inRange then
-                speedLingerUntil = now + 0.5
-            end
+            if inRange then speedLingerUntil = now + 0.5 end
         end
         local shouldSpeed = getgenv().Speed and (inRange or now < speedLingerUntil)
         if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
@@ -732,9 +485,7 @@ task.spawn(function()
     while true do
         if getgenv().NoClip and LP.Character then
             for _, part in pairs(LP.Character:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    part.CanCollide = false
-                end
+                if part:IsA("BasePart") then part.CanCollide = false end
             end
         end
         task.wait()
@@ -770,25 +521,19 @@ RunService.RenderStepped:Connect(function()
     for _, model in pairs(allTargets) do
         if model and model.Parent then
             currentESP[model] = true
-            local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
-            if part then
-                if getgenv().ESP then
-                    if not highlights[model] then
-                        local h = Instance.new("Highlight")
-                        h.FillColor = Color3.fromRGB(255, 50, 50)
-                        h.OutlineColor = Color3.fromRGB(255, 255, 255)
-                        h.FillTransparency = 0.4
-                        h.OutlineTransparency = 0
-                        h.Adornee = model
-                        h.Parent = model
-                        highlights[model] = h
-                    end
-                else
-                    if highlights[model] then
-                        highlights[model]:Destroy()
-                        highlights[model] = nil
-                    end
+            if getgenv().ESP then
+                if not highlights[model] then
+                    local h = Instance.new("Highlight")
+                    h.FillColor = Color3.fromRGB(255, 50, 50)
+                    h.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    h.FillTransparency = 0.4
+                    h.OutlineTransparency = 0
+                    h.Adornee = model
+                    h.Parent = model
+                    highlights[model] = h
                 end
+            else
+                if highlights[model] then highlights[model]:Destroy() highlights[model] = nil end
             end
         end
     end
@@ -796,9 +541,7 @@ RunService.RenderStepped:Connect(function()
     for _, model in pairs(bosses) do
         if model and model.Parent then
             currentBoss[model] = true
-            if isNamedBoss(model) then
-                currentNamedBoss[model] = true
-            end
+            if isNamedBoss(model) then currentNamedBoss[model] = true end
             local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
             if part then
                 if getgenv().Tracers and Drawing then
@@ -819,10 +562,7 @@ RunService.RenderStepped:Connect(function()
                         tracers[model].Visible = false
                     end
                 else
-                    if tracers[model] then
-                        pcall(function() tracers[model]:Remove() end)
-                        tracers[model] = nil
-                    end
+                    if tracers[model] then pcall(function() tracers[model]:Remove() end) tracers[model] = nil end
                 end
 
                 if getgenv().NameTags and isNamedBoss(model) then
@@ -846,10 +586,7 @@ RunService.RenderStepped:Connect(function()
                         nametags[model] = bb
                     end
                 else
-                    if nametags[model] then
-                        nametags[model]:Destroy()
-                        nametags[model] = nil
-                    end
+                    if nametags[model] then nametags[model]:Destroy() nametags[model] = nil end
                 end
             end
         end
@@ -915,57 +652,110 @@ task.spawn(function()
     end
 end)
 
--- Loading sequence
-task.spawn(function()
-    for i = 1, 20 do
-        WelcomeText.TextTransparency = 1 - (i * 0.05)
-        task.wait(0.04)
-    end
-    task.wait(1.2)
-    for i = 1, 20 do
-        WelcomeText.TextTransparency = i * 0.05
-        task.wait(0.03)
-    end
+-- Create Vape windows
+local GUI = GuiLibrary.CreateMainWindow()
 
-    for i = 1, 15 do
-        PoweredText.TextTransparency = 1 - (i * 0.066)
-        StatusText.TextTransparency = 1 - (i * 0.066)
-        ProgressBg.BackgroundTransparency = 1 - (i * 0.066)
-        ProgressFill.BackgroundTransparency = 1 - (i * 0.066)
-        task.wait(0.03)
+local Combat = GuiLibrary.CreateWindow({
+    Name = "Combat",
+    Icon = "vape/assets/CombatIcon.png",
+    IconSize = 15
+})
+
+local Visuals = GuiLibrary.CreateWindow({
+    Name = "Visuals",
+    Icon = "vape/assets/RenderIcon.png",
+    IconSize = 15
+})
+
+local Misc = GuiLibrary.CreateWindow({
+    Name = "Misc",
+    Icon = "vape/assets/UtilityIcon.png",
+    IconSize = 15
+})
+
+-- Modules
+Combat.Api.CreateOptionsButton({
+    Name = "Aura",
+    Function = function(callback)
+        getgenv().Aura.Enabled = callback
+    end,
+    HoverText = "Auto attack zombies and bosses"
+})
+
+Visuals.Api.CreateOptionsButton({
+    Name = "ESP",
+    Function = function(callback)
+        getgenv().ESP = callback
     end
+})
 
-    local stages = {
-        {text = "loading modules...", time = 1.1, progress = 0.35},
-        {text = "vibecoding...", time = 1.4, progress = 0.7},
-        {text = "almost done", time = 1.2, progress = 1}
-    }
+Visuals.Api.CreateOptionsButton({
+    Name = "Tracers",
+    Function = function(callback)
+        getgenv().Tracers = callback
+    end
+})
 
-    for _, stage in ipairs(stages) do
-        StatusText.Text = stage.text
-        local start = ProgressFill.Size.X.Scale
-        local goal = stage.progress
-        local steps = 40
-        for i = 1, steps do
-            local t = i / steps
-            local smooth = t * t * (3 - 2 * t)
-            ProgressFill.Size = UDim2.new(start + (goal - start) * smooth, 0, 1, 0)
-            task.wait(stage.time / steps)
+Visuals.Api.CreateOptionsButton({
+    Name = "NameTags",
+    Function = function(callback)
+        getgenv().NameTags = callback
+    end
+})
+
+Visuals.Api.CreateOptionsButton({
+    Name = "Kill Effects",
+    Function = function(callback)
+        getgenv().KillEffects = callback
+    end
+})
+
+Misc.Api.CreateOptionsButton({
+    Name = "Speed",
+    Function = function(callback)
+        getgenv().Speed = callback
+    end
+})
+
+Misc.Api.CreateOptionsButton({
+    Name = "No Clip",
+    Function = function(callback)
+        getgenv().NoClip = callback
+    end
+})
+
+Misc.Api.CreateOptionsButton({
+    Name = "Fly",
+    Function = function(callback)
+        getgenv().Fly = callback
+        toggleFly(callback)
+    end
+})
+
+Misc.Api.CreateOptionsButton({
+    Name = "Debug",
+    Function = function(callback)
+        getgenv().Debug = callback
+    end
+})
+
+Misc.Api.CreateOptionsButton({
+    Name = "Copy Debug",
+    Function = function(callback)
+        if callback then
+            local full = table.concat(debugLog, "\n")
+            if setclipboard then
+                setclipboard(full)
+                dprint("Debug log copied")
+            else
+                print(full)
+            end
+            -- auto disable
+            task.delay(0.1, function()
+                -- toggle off if possible
+            end)
         end
     end
+})
 
-    task.wait(0.5)
-    for i = 1, 25 do
-        LoadingFrame.BackgroundTransparency = i * 0.04
-        WelcomeText.TextTransparency = 1
-        PoweredText.TextTransparency = i * 0.04
-        StatusText.TextTransparency = i * 0.04
-        ProgressBg.BackgroundTransparency = i * 0.04
-        ProgressFill.BackgroundTransparency = i * 0.04
-        task.wait(0.025)
-    end
-    LoadingGui:Destroy()
-    ClickGui.Visible = true
-end)
-
-print("Grok Zombie Rush loaded")
+print("Grok Zombie Rush loaded with Vape GUI")
