@@ -1,14 +1,12 @@
+loadTitle.Parent = loadBg
+
+local loadSub = Instance.new("TextLabel")
+loadSub.Size = UDim2.new(1, 0, 0, 30)
+loadSub.Position = UDim2.new(0, 0, 0.42, 0)
 loadSub.BackgroundTransparency = 1
 loadSub.Text = ""
-loadSub.TextColor3 = Color3.fromRGB(180, 180, 180)
-loadSub.Font = Enum.Font.SourceSans
-loadSub.TextSize = 13
+loadSub.TextColor3 = Color3.fromRGB(200, 200, 200)
+loadSub.Font = Enum.Font.Gotham
+loadSub.TextSize = 16
 loadSub.TextTransparency = 1
 loadSub.Parent = loadBg
-
-local barBg = Instance.new("Frame")
-barBg.Size = UDim2.new(0, 200, 0, 6)
-barBg.Position = UDim2.new(0.5, -100, 0.54, 0)
-barBg.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-barBg.BorderSizePixel = 0
-barBg.Parent = loadBg
