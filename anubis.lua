@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Closer Vape style + GROK 4.7
+-- Regular zombies red, bosses special colors
 
 repeat task.wait() until game:IsLoaded()
 
@@ -355,7 +355,7 @@ local function getESPColors(model)
     elseif n == "Super Phantom" then
         return Color3.fromRGB(20, 20, 20), Color3.fromRGB(180, 30, 30)
     else
-        return Color3.fromRGB(40, 180, 60), Color3.fromRGB(120, 70, 30)
+        return Color3.fromRGB(255, 50, 50), Color3.fromRGB(255, 255, 255)
     end
 end
 
