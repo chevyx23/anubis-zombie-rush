@@ -1,7 +1,10 @@
+local skipCorner = Instance.new("UICorner") skipCorner.CornerRadius = UDim.new(0, 3) skipCorner.Parent = skipBtn
+local skipStroke = Instance.new("UIStroke") skipStroke.Color = Color3.fromRGB(40, 40, 40) skipStroke.Thickness = 1 skipStroke.Parent = skipBtn
+
+local skipped = false
+local skipDebounce = false
+
+skipBtn.MouseButton1Click:Connect(function()
     if skipped or skipDebounce then return end
     skipDebounce = true
     skipped = true
-    TweenService:Create(loadTitle, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
-    TweenService:Create(loadSub, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
-    TweenService:Create(statusText, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
-    TweenService:Create(percentLabel, TweenInfo.new(0.2), {TextTransparency = 1}):Play()
