@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Separate floating panels
+-- Separate floating panels + options buttons
 
 repeat task.wait() until game:IsLoaded()
 
@@ -398,7 +398,7 @@ task.spawn(function()
     end
 end)
 
--- Separate floating panels
+-- Separate floating panels with options buttons
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
@@ -438,8 +438,13 @@ local Visuals = createPanel("Visuals", 195)
 local Misc = createPanel("Misc", 375)
 
 local function createToggle(parent, name, callback)
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -4, 0, 26)
+    row.BackgroundTransparency = 1
+    row.Parent = parent
+
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -4, 0, 26)
+    btn.Size = UDim2.new(1, -22, 1, 0)
     btn.BackgroundColor3 = Color3.fromRGB(26, 26, 26)
     btn.Text = "  " .. name
     btn.TextColor3 = Color3.fromRGB(210, 210, 210)
@@ -447,9 +452,19 @@ local function createToggle(parent, name, callback)
     btn.TextSize = 12
     btn.TextXAlignment = Enum.TextXAlignment.Left
     btn.AutoButtonColor = false
-    btn.Parent = parent
+    btn.Parent = row
 
     local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 2) corner.Parent = btn
+
+    local options = Instance.new("TextButton")
+    options.Size = UDim2.new(0, 20, 1, 0)
+    options.Position = UDim2.new(1, -20, 0, 0)
+    options.BackgroundTransparency = 1
+    options.Text = "⋮"
+    options.TextColor3 = Color3.fromRGB(140, 140, 140)
+    options.Font = Enum.Font.SourceSans
+    options.TextSize = 14
+    options.Parent = row
 
     local enabled = false
     btn.MouseButton1Click:Connect(function()
@@ -457,6 +472,11 @@ local function createToggle(parent, name, callback)
         btn.BackgroundColor3 = enabled and Color3.fromRGB(5, 134, 105) or Color3.fromRGB(26, 26, 26)
         callback(enabled)
     end)
+
+    options.MouseButton1Click:Connect(function()
+        -- options menu later
+    end)
+
     return btn
 end
 
