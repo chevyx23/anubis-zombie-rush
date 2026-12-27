@@ -6,18 +6,22 @@ for i = 0, 26 do
     table.insert(chunks, string.format("chunk%02d.lua", i))
 end
 
+local full = {}
 for _, name in ipairs(chunks) do
     local url = "https://raw.githubusercontent.com/chevyx23/anubis-zombie-rush/main/" .. name .. "?t=" .. tick()
     local ok, src = pcall(game.HttpGet, game, url)
-    if ok and src and #src > 20 then
-        local fn, err = loadstring(src)
-        if fn then
-            fn()
-        else
-            warn("load error in " .. name .. ": " .. tostring(err))
-        end
+    if ok and src and #src > 10 then
+        table.insert(full, src)
     else
         warn("failed to fetch " .. name)
     end
 end
-print("Grok Zombie Rush all chunks loaded")
+
+local combined = table.concat(full, "\n")
+local fn, err = loadstring(combined)
+if fn then
+    fn()
+    print("Grok Zombie Rush loaded")
+else
+    warn("load error: " .. tostring(err))
+end
