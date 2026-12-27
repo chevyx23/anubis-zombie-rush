@@ -2,18 +2,16 @@
 repeat task.wait() until game:IsLoaded()
 
 local chunks = {}
-for i = 0, 21 do
-    table.insert(chunks, string.format("clean%02d.lua", i))
+for i = 0, 83 do
+    table.insert(chunks, string.format("s%03d.lua", i))
 end
 
 local full = {}
 for _, name in ipairs(chunks) do
     local url = "https://raw.githubusercontent.com/chevyx23/anubis-zombie-rush/main/" .. name .. "?t=" .. tick()
     local ok, src = pcall(game.HttpGet, game, url)
-    if ok and src and #src > 10 then
+    if ok and src and #src > 5 then
         table.insert(full, src)
-    else
-        warn("failed to fetch " .. name)
     end
 end
 
