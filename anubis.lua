@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Speed 0.25s, boss priority, ESP colors
+-- Server + client aim toward target
 
 repeat task.wait() until game:IsLoaded()
 
@@ -249,7 +249,16 @@ local function getClosest()
     return best
 end
 
+local function aimAt(targetPos)
+    local char = LP.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+    local root = char.HumanoidRootPart
+    local look = (targetPos - root.Position).Unit
+    root.CFrame = CFrame.lookAt(root.Position, root.Position + look)
+end
+
 local function fireGun(tool, t)
+    aimAt(t.pos)
     pcall(function()
         WeaponEvent:FireServer({
             RealTool = tool, Tool = tool,
@@ -262,12 +271,13 @@ local function fireGun(tool, t)
 end
 
 local function fireMelee(tool, t)
+    aimAt(t.pos)
     local meleeController = tool:FindFirstChild("MeleeController") or tool:FindFirstChild("phantomController") or tool:FindFirstChild("phantomController ")
     if not meleeController then return end
     local remoteFunction = meleeController:FindFirstChild("RemoteFunction")
     local remoteEvent = meleeController:FindFirstChild("RemoteEvent")
     local char = LP.Character
-    local direction = char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.CFrame.LookVector or Vector3.new(0, 0, -1)
+    local direction = (t.pos - (char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position or t.pos)).Unit
     if remoteFunction then pcall(function() remoteFunction:InvokeServer({ Name = tool.Name, HumanoidsFound = {t.hum}, Direction = direction }) end) end
     trackDamage(t.model)
     if remoteEvent then pcall(function() local boost = tool:GetAttribute("Boost") or 0 local boostDur = tool:GetAttribute("BoostDuration") or 0 remoteEvent:FireServer({boost, boostDur}) end) end
