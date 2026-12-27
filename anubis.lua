@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Vape-style notifications
+-- Vape-style notifications with timer
 
 repeat task.wait() until game:IsLoaded()
 
@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
@@ -29,47 +30,71 @@ NotifGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 NotifGui.Parent = LP:WaitForChild("PlayerGui")
 
 local notifList = Instance.new("Frame")
-notifList.Size = UDim2.new(0, 220, 1, 0)
-notifList.Position = UDim2.new(1, -230, 0, 0)
+notifList.Size = UDim2.new(0, 240, 1, -10)
+notifList.Position = UDim2.new(1, -250, 0, 5)
 notifList.BackgroundTransparency = 1
 notifList.Parent = NotifGui
 
 local listLayout = Instance.new("UIListLayout")
-listLayout.Padding = UDim.new(0, 4)
+listLayout.Padding = UDim.new(0, 6)
 listLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 listLayout.Parent = notifList
 
 local function notify(text, duration)
-    duration = duration or 4
+    duration = duration or 3
     local notif = Instance.new("Frame")
-    notif.Size = UDim2.new(0, 200, 0, 36)
-    notif.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+    notif.Size = UDim2.new(0, 220, 0, 40)
+    notif.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
     notif.BorderSizePixel = 0
+    notif.Position = UDim2.new(1, 30, 0, 0)
     notif.Parent = notifList
 
     local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 3) corner.Parent = notif
-    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(40, 40, 40) stroke.Thickness = 1 stroke.Parent = notif
+    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(35, 35, 35) stroke.Thickness = 1 stroke.Parent = notif
 
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -10, 1, 0)
-    label.Position = UDim2.new(0, 5, 0, 0)
+    label.Size = UDim2.new(1, -12, 1, -6)
+    label.Position = UDim2.new(0, 6, 0, 0)
     label.BackgroundTransparency = 1
     label.Text = text
-    label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    label.TextColor3 = Color3.fromRGB(230, 230, 230)
     label.Font = Enum.Font.SourceSans
-    label.TextSize = 11
+    label.TextSize = 12
     label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextYAlignment = Enum.TextYAlignment.Center
     label.TextWrapped = true
     label.Parent = notif
 
+    local barBg = Instance.new("Frame")
+    barBg.Size = UDim2.new(1, 0, 0, 3)
+    barBg.Position = UDim2.new(0, 0, 1, -3)
+    barBg.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    barBg.BorderSizePixel = 0
+    barBg.Parent = notif
+
+    local bar = Instance.new("Frame")
+    bar.Size = UDim2.new(1, 0, 1, 0)
+    bar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    bar.BorderSizePixel = 0
+    bar.Parent = barBg
+
+    local barCorner = Instance.new("UICorner") barCorner.CornerRadius = UDim.new(0, 1) barCorner.Parent = bar
+
+    TweenService:Create(notif, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+    TweenService:Create(bar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(0, 0, 1, 0)}):Play()
+
     task.delay(duration, function()
-        if notif and notif.Parent then notif:Destroy() end
+        if notif and notif.Parent then
+            local out = TweenService:Create(notif, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Position = UDim2.new(1, 40, 0, 0)})
+            out:Play()
+            out.Completed:Connect(function() notif:Destroy() end)
+        end
     end)
 end
 
 local function sendError(text)
-    notify("Error: " .. tostring(text), 5)
+    notify("Error: " .. tostring(text), 4)
 end
 
 -- Auto rate
