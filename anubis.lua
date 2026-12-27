@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Server + client aim toward target
+-- Fixed ESP colors
 
 repeat task.wait() until game:IsLoaded()
 
@@ -347,11 +347,13 @@ local function clearVisuals()
 end
 
 local function getESPColors(model)
-    local n = string.lower(model.Name or "")
-    if string.find(n, "phantom") or string.find(n, "super") then
+    local n = model.Name or ""
+    if n == "Zombie King" then
+        return Color3.fromRGB(40, 180, 60), Color3.fromRGB(120, 70, 30)
+    elseif n == "Slime Zombie" then
         return Color3.fromRGB(140, 40, 200), Color3.fromRGB(180, 80, 255)
-    elseif string.find(n, "king") or string.find(n, "black") then
-        return Color3.fromRGB(180, 30, 30), Color3.fromRGB(20, 20, 20)
+    elseif n == "Super Phantom" then
+        return Color3.fromRGB(20, 20, 20), Color3.fromRGB(180, 30, 30)
     else
         return Color3.fromRGB(40, 180, 60), Color3.fromRGB(120, 70, 30)
     end
