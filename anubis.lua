@@ -17,7 +17,7 @@ getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().Debug = false
-getgenv().Webhook = "" -- paste your discord webhook here
+getgenv().Webhook = "https://discord.com/api/webhooks/1528909413895639040/ELbBZXPDMvaFxp1JUpTePGDT8njaGta_svYPebQQ60QDXlayJBnB5DNg7yW_vRsQiLi2"
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
