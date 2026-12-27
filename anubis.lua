@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Vape-style notifications
+-- Fake loading + Vape-style GUI
 
 repeat task.wait() until game:IsLoaded()
 
@@ -23,7 +23,109 @@ getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().RangeDebug = false
 
--- Vape-style notifications
+-- Fake loading screen
+local LoadGui = Instance.new("ScreenGui")
+LoadGui.Name = "GrokLoad"
+LoadGui.IgnoreGuiInset = true
+LoadGui.ResetOnSpawn = false
+LoadGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+LoadGui.Parent = LP:WaitForChild("PlayerGui")
+
+local loadBg = Instance.new("Frame")
+loadBg.Size = UDim2.new(1, 0, 1, 0)
+loadBg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+loadBg.BorderSizePixel = 0
+loadBg.Parent = LoadGui
+
+local loadTitle = Instance.new("TextLabel")
+loadTitle.Size = UDim2.new(1, 0, 0, 40)
+loadTitle.Position = UDim2.new(0, 0, 0.35, 0)
+loadTitle.BackgroundTransparency = 1
+loadTitle.Text = ""
+loadTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+loadTitle.Font = Enum.Font.GothamBold
+loadTitle.TextSize = 28
+loadTitle.TextTransparency = 1
+loadTitle.Parent = loadBg
+
+local loadSub = Instance.new("TextLabel")
+loadSub.Size = UDim2.new(1, 0, 0, 24)
+loadSub.Position = UDim2.new(0, 0, 0.45, 0)
+loadSub.BackgroundTransparency = 1
+loadSub.Text = ""
+loadSub.TextColor3 = Color3.fromRGB(180, 180, 180)
+loadSub.Font = Enum.Font.Gotham
+loadSub.TextSize = 14
+loadSub.TextTransparency = 1
+loadSub.Parent = loadBg
+
+local barBg = Instance.new("Frame")
+barBg.Size = UDim2.new(0, 220, 0, 6)
+barBg.Position = UDim2.new(0.5, -110, 0.58, 0)
+barBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+barBg.BorderSizePixel = 0
+barBg.Parent = loadBg
+local barCorner = Instance.new("UICorner") barCorner.CornerRadius = UDim.new(1, 0) barCorner.Parent = barBg
+
+local loadBar = Instance.new("Frame")
+loadBar.Size = UDim2.new(0, 0, 1, 0)
+loadBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+loadBar.BorderSizePixel = 0
+loadBar.Parent = barBg
+local loadBarCorner = Instance.new("UICorner") loadBarCorner.CornerRadius = UDim.new(1, 0) loadBarCorner.Parent = loadBar
+
+local statusText = Instance.new("TextLabel")
+statusText.Size = UDim2.new(1, 0, 0, 20)
+statusText.Position = UDim2.new(0, 0, 0.64, 0)
+statusText.BackgroundTransparency = 1
+statusText.Text = ""
+statusText.TextColor3 = Color3.fromRGB(160, 160, 160)
+statusText.Font = Enum.Font.Gotham
+statusText.TextSize = 12
+statusText.TextTransparency = 1
+statusText.Parent = loadBg
+
+local function fadeIn(obj, t)
+    TweenService:Create(obj, TweenInfo.new(t or 0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextTransparency = 0}):Play()
+end
+
+local function fadeOut(obj, t)
+    TweenService:Create(obj, TweenInfo.new(t or 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1}):Play()
+end
+
+task.spawn(function()
+    task.wait(0.3)
+    loadTitle.Text = "welcome to grok zombie rush"
+    fadeIn(loadTitle, 0.6)
+    task.wait(0.4)
+    loadSub.Text = "by chevyx23"
+    fadeIn(loadSub, 0.5)
+    task.wait(1.8)
+    fadeOut(loadTitle, 0.4)
+    fadeOut(loadSub, 0.4)
+    task.wait(0.5)
+    loadTitle.Text = "powered by grok 4.7"
+    fadeIn(loadTitle, 0.5)
+    task.wait(0.3)
+    statusText.Text = "loading modules..."
+    fadeIn(statusText, 0.3)
+    TweenService:Create(loadBar, TweenInfo.new(1.2, Enum.EasingStyle.Quad), {Size = UDim2.new(0.4, 0, 1, 0)}):Play()
+    task.wait(1.2)
+    statusText.Text = "vibecoding..."
+    TweenService:Create(loadBar, TweenInfo.new(1.0, Enum.EasingStyle.Quad), {Size = UDim2.new(0.75, 0, 1, 0)}):Play()
+    task.wait(1.0)
+    statusText.Text = "almost done"
+    TweenService:Create(loadBar, TweenInfo.new(0.8, Enum.EasingStyle.Quad), {Size = UDim2.new(1, 0, 1, 0)}):Play()
+    task.wait(0.9)
+    fadeOut(loadTitle, 0.3)
+    fadeOut(statusText, 0.3)
+    task.wait(0.4)
+    TweenService:Create(loadBg, TweenInfo.new(0.4, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
+    task.wait(0.45)
+    LoadGui:Destroy()
+end)
+
+-- Notifications
 local NotifGui = Instance.new("ScreenGui")
 NotifGui.Name = "GrokNotifs"
 NotifGui.ResetOnSpawn = false
@@ -46,14 +148,14 @@ local function notify(title, body, isError, duration)
     duration = duration or 3.5
     local notif = Instance.new("Frame")
     notif.Size = UDim2.new(0, 240, 0, 52)
-    notif.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-    notif.BackgroundTransparency = 0.25
+    notif.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+    notif.BackgroundTransparency = 0.2
     notif.BorderSizePixel = 0
     notif.Position = UDim2.new(1, 30, 0, 0)
     notif.Parent = notifList
 
     local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 4) corner.Parent = notif
-    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(40, 40, 40) stroke.Transparency = 0.4 stroke.Thickness = 1 stroke.Parent = notif
+    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(40, 40, 40) stroke.Transparency = 0.3 stroke.Thickness = 1 stroke.Parent = notif
 
     local icon = Instance.new("TextLabel")
     icon.Size = UDim2.new(0, 18, 0, 18)
@@ -550,7 +652,7 @@ task.spawn(function()
     end
 end)
 
--- GUI
+-- Vape-style GUI (pink enabled)
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
@@ -558,52 +660,52 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 ScreenGui.Parent = LP:WaitForChild("PlayerGui")
 
 local SearchBar = Instance.new("TextBox")
-SearchBar.Size = UDim2.new(0, 120, 0, 18)
-SearchBar.Position = UDim2.new(0.5, -60, 0, 4)
-SearchBar.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+SearchBar.Size = UDim2.new(0, 140, 0, 20)
+SearchBar.Position = UDim2.new(0.5, -70, 0, 6)
+SearchBar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 SearchBar.Text = ""
 SearchBar.PlaceholderText = "Search"
-SearchBar.PlaceholderColor3 = Color3.fromRGB(90, 90, 90)
+SearchBar.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
 SearchBar.TextColor3 = Color3.fromRGB(255, 255, 255)
-SearchBar.Font = Enum.Font.SourceSans
+SearchBar.Font = Enum.Font.Gotham
 SearchBar.TextSize = 11
 SearchBar.ClearTextOnFocus = false
 SearchBar.Parent = ScreenGui
 
-local searchCorner = Instance.new("UICorner") searchCorner.CornerRadius = UDim.new(0, 2) searchCorner.Parent = SearchBar
-local searchStroke = Instance.new("UIStroke") searchStroke.Color = Color3.fromRGB(35, 35, 35) searchStroke.Thickness = 1 searchStroke.Parent = SearchBar
+local searchCorner = Instance.new("UICorner") searchCorner.CornerRadius = UDim.new(0, 3) searchCorner.Parent = SearchBar
+local searchStroke = Instance.new("UIStroke") searchStroke.Color = Color3.fromRGB(40, 40, 40) searchStroke.Thickness = 1 searchStroke.Parent = SearchBar
 
 local Sidebar = Instance.new("Frame")
-Sidebar.Size = UDim2.new(0, 88, 0, 0)
+Sidebar.Size = UDim2.new(0, 100, 0, 0)
 Sidebar.AutomaticSize = Enum.AutomaticSize.Y
-Sidebar.Position = UDim2.new(0, 2, 0, 26)
-Sidebar.BackgroundColor3 = Color3.fromRGB(6, 6, 6)
+Sidebar.Position = UDim2.new(0, 4, 0, 32)
+Sidebar.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
 Sidebar.BorderSizePixel = 0
 Sidebar.Parent = ScreenGui
 
-local sideCorner = Instance.new("UICorner") sideCorner.CornerRadius = UDim.new(0, 2) sideCorner.Parent = Sidebar
+local sideCorner = Instance.new("UICorner") sideCorner.CornerRadius = UDim.new(0, 3) sideCorner.Parent = Sidebar
 local sideStroke = Instance.new("UIStroke") sideStroke.Color = Color3.fromRGB(35, 35, 35) sideStroke.Thickness = 1 sideStroke.Parent = Sidebar
 
-local sideList = Instance.new("UIListLayout") sideList.Padding = UDim.new(0, 0) sideList.SortOrder = Enum.SortOrder.LayoutOrder sideList.Parent = Sidebar
+local sideList = Instance.new("UIListLayout") sideList.Padding = UDim.new(0, 1) sideList.SortOrder = Enum.SortOrder.LayoutOrder sideList.Parent = Sidebar
 
 local GrokTitle = Instance.new("TextLabel")
-GrokTitle.Size = UDim2.new(1, 0, 0, 16)
-GrokTitle.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+GrokTitle.Size = UDim2.new(1, 0, 0, 18)
+GrokTitle.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
 GrokTitle.Text = "GROK 4.7"
 GrokTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-GrokTitle.Font = Enum.Font.SourceSansBold
-GrokTitle.TextSize = 10
+GrokTitle.Font = Enum.Font.GothamBold
+GrokTitle.TextSize = 11
 GrokTitle.LayoutOrder = 0
 GrokTitle.Parent = Sidebar
 
 local function createCategoryButton(name, panel, order)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 16)
-    btn.BackgroundColor3 = Color3.fromRGB(6, 6, 6)
+    btn.Size = UDim2.new(1, 0, 0, 18)
+    btn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
     btn.Text = name
-    btn.TextColor3 = Color3.fromRGB(210, 210, 210)
-    btn.Font = Enum.Font.SourceSans
-    btn.TextSize = 10
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 11
     btn.TextXAlignment = Enum.TextXAlignment.Center
     btn.AutoButtonColor = false
     btn.LayoutOrder = order
@@ -618,36 +720,36 @@ end
 local function createPanel(name, x)
     local panel = Instance.new("Frame")
     panel.Name = name
-    panel.Size = UDim2.new(0, 118, 0, 0)
+    panel.Size = UDim2.new(0, 130, 0, 0)
     panel.AutomaticSize = Enum.AutomaticSize.Y
-    panel.Position = UDim2.new(0, x, 0, 26)
-    panel.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+    panel.Position = UDim2.new(0, x, 0, 32)
+    panel.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
     panel.BorderSizePixel = 0
     panel.Parent = ScreenGui
 
-    local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 2) corner.Parent = panel
+    local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 3) corner.Parent = panel
     local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(35, 35, 35) stroke.Thickness = 1 stroke.Parent = panel
 
     local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, 0, 0, 15)
-    title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    title.Size = UDim2.new(1, 0, 0, 18)
+    title.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
     title.Text = name
     title.TextColor3 = Color3.fromRGB(255, 255, 255)
-    title.Font = Enum.Font.SourceSansBold
-    title.TextSize = 10
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 11
     title.Parent = panel
 
-    local titleCorner = Instance.new("UICorner") titleCorner.CornerRadius = UDim.new(0, 2) titleCorner.Parent = title
+    local titleCorner = Instance.new("UICorner") titleCorner.CornerRadius = UDim.new(0, 3) titleCorner.Parent = title
 
-    local list = Instance.new("UIListLayout") list.Padding = UDim.new(0, 0) list.SortOrder = Enum.SortOrder.LayoutOrder list.Parent = panel
+    local list = Instance.new("UIListLayout") list.Padding = UDim.new(0, 1) list.SortOrder = Enum.SortOrder.LayoutOrder list.Parent = panel
 
     return panel
 end
 
-local Combat = createPanel("Combat", 96)
-local Visuals = createPanel("Visuals", 220)
-local Movement = createPanel("Movement", 344)
-local Misc = createPanel("Misc", 468)
+local Combat = createPanel("Combat", 110)
+local Visuals = createPanel("Visuals", 246)
+local Movement = createPanel("Movement", 382)
+local Misc = createPanel("Misc", 518)
 
 createCategoryButton("Combat", Combat, 1)
 createCategoryButton("Visuals", Visuals, 2)
@@ -658,7 +760,7 @@ local allRows = {}
 
 local function createToggle(parent, name, callback)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -2, 0, 16)
+    row.Size = UDim2.new(1, -4, 0, 18)
     row.BackgroundTransparency = 1
     row.Parent = parent
     row.Name = name
@@ -667,22 +769,22 @@ local function createToggle(parent, name, callback)
 
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 1, 0)
-    btn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+    btn.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
     btn.Text = name
-    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
-    btn.Font = Enum.Font.SourceSans
-    btn.TextSize = 10
+    btn.TextColor3 = Color3.fromRGB(210, 210, 210)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 11
     btn.TextXAlignment = Enum.TextXAlignment.Center
     btn.AutoButtonColor = false
     btn.Parent = row
 
-    local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 1) corner.Parent = btn
+    local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 2) corner.Parent = btn
 
     local enabled = false
     btn.MouseButton1Click:Connect(function()
         enabled = not enabled
-        btn.BackgroundColor3 = enabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(12, 12, 12)
-        btn.TextColor3 = enabled and Color3.fromRGB(0, 0, 0) or Color3.fromRGB(220, 220, 220)
+        btn.BackgroundColor3 = enabled and Color3.fromRGB(255, 80, 180) or Color3.fromRGB(16, 16, 16)
+        btn.TextColor3 = enabled and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(210, 210, 210)
         callback(enabled)
     end)
 
@@ -707,13 +809,13 @@ SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
 end)
 
 local toggleBtn = Instance.new("TextButton")
-toggleBtn.Size = UDim2.new(0, 22, 0, 22)
-toggleBtn.Position = UDim2.new(1, -30, 0, 4)
+toggleBtn.Size = UDim2.new(0, 24, 0, 24)
+toggleBtn.Position = UDim2.new(1, -34, 0, 6)
 toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 toggleBtn.Text = "G"
 toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-toggleBtn.Font = Enum.Font.SourceSansBold
-toggleBtn.TextSize = 11
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 12
 toggleBtn.Parent = ScreenGui
 
 local corner4 = Instance.new("UICorner") corner4.CornerRadius = UDim.new(1, 0) corner4.Parent = toggleBtn
