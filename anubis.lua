@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Max range 100, closest/lowest health targeting
+-- Webhook test + clean debug
 
 repeat task.wait() until game:IsLoaded()
 
@@ -40,6 +40,15 @@ local function sendError(text)
         HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({ content = "**Grok Error**\n```\n" .. tostring(text) .. "\n```" }), Enum.HttpContentType.ApplicationJson)
     end)
 end
+
+-- Webhook test
+task.spawn(function()
+    task.wait(2)
+    pcall(function()
+        HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({ content = "**Grok Test**\nWebhook is working." }), Enum.HttpContentType.ApplicationJson)
+    end)
+    print("[Grok] Webhook test sent")
+end)
 
 -- Auto rate
 local lastHealth = {}
@@ -232,8 +241,6 @@ local function collectBosses()
     return list
 end
 
-local lastTargetDist = 0
-local lastTarget = nil
 local function getClosest()
     local char = LP.Character
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
@@ -247,9 +254,8 @@ local function getClosest()
         local d = (root - part.Position).Magnitude
         if d > getgenv().Aura.Range then continue end
         local score = d + (hum.Health * 0.1)
-        if score < bestScore then bestScore = score best = {hum = hum, part = part, pos = part.Position, model = model} lastTargetDist = d end
+        if score < bestScore then bestScore = score best = {hum = hum, part = part, pos = part.Position, model = model} end
     end
-    if best then lastTarget = best.model end
     return best
 end
 
@@ -272,7 +278,6 @@ local function fireGun(tool, t)
     end)
     trackDamage(t.model)
     pcall(function() tool:Activate() end)
-    if getgenv().Debug then dprint("Target: " .. t.model.Name .. " | Dist: " .. math.floor(lastTargetDist) .. " studs | HP: " .. math.floor(t.hum.Health)) end
 end
 
 local function fireMelee(tool, t)
@@ -287,7 +292,6 @@ local function fireMelee(tool, t)
     trackDamage(t.model)
     if remoteEvent then pcall(function() local boost = tool:GetAttribute("Boost") or 0 local boostDur = tool:GetAttribute("BoostDuration") or 0 remoteEvent:FireServer({boost, boostDur}) end) end
     pcall(function() tool:Activate() end)
-    if getgenv().Debug then dprint("Melee Target: " .. t.model.Name .. " | Dist: " .. math.floor(lastTargetDist) .. " studs | HP: " .. math.floor(t.hum.Health)) end
 end
 
 local trackedBosses = {}
@@ -419,7 +423,6 @@ task.spawn(function()
             fireCount = 0 lastCheck = now
             if cps > 22 then currentRate = math.min(currentRate + 0.01, getgenv().Aura.MaxRate)
             elseif cps < 10 then currentRate = math.max(currentRate - 0.005, getgenv().Aura.MinRate) end
-            if getgenv().Debug and lastTargetDist > 0 then dprint("Last hit distance: " .. math.floor(lastTargetDist) .. " studs") end
         end
     end
 end)
