@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Black/white theme + webhook test
+-- GROK 4.7 top + webhook
 
 repeat task.wait() until game:IsLoaded()
 
@@ -24,36 +24,35 @@ getgenv().SpeedRange = 12
 getgenv().Debug = false
 getgenv().Webhook = "https://discord.com/api/webhooks/1528909413895639040/ELbBZXPDMvaFxp1JUpTePGDT8njaGta_svYPebQQ60QDXlayJBnB5DNg7yW_vRsQiLi2"
 
+local function postWebhook(content)
+    local success, err = pcall(function()
+        return HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({ content = content }), Enum.HttpContentType.ApplicationJson)
+    end)
+    if not success then
+        warn("[Grok] Webhook failed: " .. tostring(err))
+    end
+    return success
+end
+
 local function dprint(...)
     if not getgenv().Debug then return end
     local msg = table.concat({...}, " ")
     print("[Grok] " .. msg)
-    if getgenv().Webhook ~= "" then
-        pcall(function()
-            local success, err = pcall(function()
-                HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({ content = "**Grok Debug**\n```\n" .. msg .. "\n```" }), Enum.HttpContentType.ApplicationJson)
-            end)
-            if not success then print("[Grok] Webhook fail: " .. tostring(err)) end
-        end)
-    end
+    postWebhook("**Grok Debug**\n```\n" .. msg .. "\n```")
 end
 
 local function sendError(text)
-    pcall(function()
-        HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({ content = "**Grok Error**\n```\n" .. tostring(text) .. "\n```" }), Enum.HttpContentType.ApplicationJson)
-    end)
+    postWebhook("**Grok Error**\n```\n" .. tostring(text) .. "\n```")
 end
 
 -- Webhook test on load
 task.spawn(function()
-    task.wait(1)
-    local success, err = pcall(function()
-        HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({ content = "**Grok Test**\nWebhook is working." }), Enum.HttpContentType.ApplicationJson)
-    end)
-    if success then
-        print("[Grok] Webhook test sent successfully")
+    task.wait(0.5)
+    local ok = postWebhook("**Grok Test**\nWebhook is working.")
+    if ok then
+        print("[Grok] Webhook test succeeded")
     else
-        print("[Grok] Webhook test failed: " .. tostring(err))
+        print("[Grok] Webhook test failed")
     end
 end)
 
@@ -478,7 +477,7 @@ Sidebar.Parent = ScreenGui
 local sideCorner = Instance.new("UICorner") sideCorner.CornerRadius = UDim.new(0, 2) sideCorner.Parent = Sidebar
 local sideStroke = Instance.new("UIStroke") sideStroke.Color = Color3.fromRGB(40, 40, 40) sideStroke.Thickness = 1 sideStroke.Parent = Sidebar
 
-local sideList = Instance.new("UIListLayout") sideList.Padding = UDim.new(0, 0) sideList.Parent = Sidebar
+local sideList = Instance.new("UIListLayout") sideList.Padding = UDim.new(0, 0) sideList.SortOrder = Enum.SortOrder.LayoutOrder sideList.Parent = Sidebar
 
 local GrokTitle = Instance.new("TextLabel")
 GrokTitle.Size = UDim2.new(1, 0, 0, 20)
@@ -487,9 +486,10 @@ GrokTitle.Text = "GROK 4.7"
 GrokTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
 GrokTitle.Font = Enum.Font.SourceSansBold
 GrokTitle.TextSize = 11
+GrokTitle.LayoutOrder = 0
 GrokTitle.Parent = Sidebar
 
-local function createCategoryButton(name, panel)
+local function createCategoryButton(name, panel, order)
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, 0, 0, 20)
     btn.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
@@ -499,6 +499,7 @@ local function createCategoryButton(name, panel)
     btn.TextSize = 10
     btn.TextXAlignment = Enum.TextXAlignment.Left
     btn.AutoButtonColor = false
+    btn.LayoutOrder = order
     btn.Parent = Sidebar
 
     btn.MouseButton1Click:Connect(function()
@@ -540,9 +541,9 @@ local Combat = createPanel("Combat", 116)
 local Visuals = createPanel("Visuals", 266)
 local Misc = createPanel("Misc", 416)
 
-createCategoryButton("Combat", Combat)
-createCategoryButton("Visuals", Visuals)
-createCategoryButton("Misc", Misc)
+createCategoryButton("Combat", Combat, 1)
+createCategoryButton("Visuals", Visuals, 2)
+createCategoryButton("Misc", Misc, 3)
 
 local allRows = {}
 
