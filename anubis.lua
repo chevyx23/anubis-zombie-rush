@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Separate floating panels + options buttons
+-- Auto-size panels + search
 
 repeat task.wait() until game:IsLoaded()
 
@@ -398,18 +398,35 @@ task.spawn(function()
     end
 end)
 
--- Separate floating panels with options buttons
+-- Auto-size panels + search
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 ScreenGui.Parent = LP:WaitForChild("PlayerGui")
 
+local SearchBar = Instance.new("TextBox")
+SearchBar.Size = UDim2.new(0, 180, 0, 28)
+SearchBar.Position = UDim2.new(0.5, -90, 0, 8)
+SearchBar.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+SearchBar.Text = ""
+SearchBar.PlaceholderText = "Search..."
+SearchBar.PlaceholderColor3 = Color3.fromRGB(120, 120, 120)
+SearchBar.TextColor3 = Color3.fromRGB(220, 220, 220)
+SearchBar.Font = Enum.Font.SourceSans
+SearchBar.TextSize = 13
+SearchBar.ClearTextOnFocus = false
+SearchBar.Parent = ScreenGui
+
+local searchCorner = Instance.new("UICorner") searchCorner.CornerRadius = UDim.new(0, 3) searchCorner.Parent = SearchBar
+local searchStroke = Instance.new("UIStroke") searchStroke.Color = Color3.fromRGB(45, 45, 45) searchStroke.Thickness = 1 searchStroke.Parent = SearchBar
+
 local function createPanel(name, x)
     local panel = Instance.new("Frame")
     panel.Name = name
-    panel.Size = UDim2.new(0, 170, 0, 300)
-    panel.Position = UDim2.new(0, x, 0.15, 0)
+    panel.Size = UDim2.new(0, 170, 0, 0)
+    panel.AutomaticSize = Enum.AutomaticSize.Y
+    panel.Position = UDim2.new(0, x, 0, 48)
     panel.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
     panel.BorderSizePixel = 0
     panel.Parent = ScreenGui
@@ -437,11 +454,16 @@ local Combat = createPanel("Combat", 15)
 local Visuals = createPanel("Visuals", 195)
 local Misc = createPanel("Misc", 375)
 
+local allRows = {}
+
 local function createToggle(parent, name, callback)
     local row = Instance.new("Frame")
     row.Size = UDim2.new(1, -4, 0, 26)
     row.BackgroundTransparency = 1
     row.Parent = parent
+    row.Name = name
+
+    table.insert(allRows, {row = row, name = string.lower(name), parent = parent})
 
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(1, -22, 1, 0)
@@ -474,7 +496,7 @@ local function createToggle(parent, name, callback)
     end)
 
     options.MouseButton1Click:Connect(function()
-        -- options menu later
+        -- options later
     end)
 
     return btn
@@ -489,6 +511,13 @@ createToggle(Misc, "Speed", function(on) getgenv().Speed = on end)
 createToggle(Misc, "No Clip", function(on) getgenv().NoClip = on end)
 createToggle(Misc, "Fly", function(on) getgenv().Fly = on toggleFly(on) end)
 createToggle(Misc, "Debug", function(on) getgenv().Debug = on end)
+
+SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
+    local query = string.lower(SearchBar.Text)
+    for _, data in pairs(allRows) do
+        data.row.Visible = query == "" or string.find(data.name, query, 1, true)
+    end
+end)
 
 local toggleBtn = Instance.new("TextButton")
 toggleBtn.Size = UDim2.new(0, 32, 0, 32)
@@ -507,6 +536,7 @@ local shown = true
 toggleBtn.MouseButton1Click:Connect(function()
     shown = not shown
     for _, p in pairs(panels) do p.Visible = shown end
+    SearchBar.Visible = shown
 end)
 
 print("Grok Zombie Rush loaded")
