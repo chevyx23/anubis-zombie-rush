@@ -17,15 +17,17 @@ getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().Debug = false
+getgenv().Webhook = "" -- paste your discord webhook here
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
--- Debug system
+-- Debug system (errors only to webhook)
 local debugLog = {}
 local function dprint(...)
     if not getgenv().Debug then return end
@@ -33,6 +35,15 @@ local function dprint(...)
     table.insert(debugLog, os.date("%H:%M:%S") .. " | " .. msg)
     if #debugLog > 100 then table.remove(debugLog, 1) end
     print("[Grok Debug] " .. msg)
+end
+
+local function sendError(text)
+    if getgenv().Webhook == "" or not getgenv().Webhook then return end
+    pcall(function()
+        HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({
+            content = "**Grok Error**\n```\n" .. text .. "\n```"
+        }), Enum.HttpContentType.ApplicationJson)
+    end)
 end
 
 -- Fake loading (full black)
@@ -313,7 +324,7 @@ local function getClosest()
 end
 
 local function fireGun(tool, t)
-    pcall(function()
+    local success, err = pcall(function()
         WeaponEvent:FireServer({
             RealTool = tool,
             Tool = tool,
@@ -333,15 +344,17 @@ local function fireGun(tool, t)
                 Vector3.new(0, 1, 0)
             }}
         })
-        dprint("Gun fired at", t.model.Name)
     end)
+    if not success then
+        sendError("Gun fire failed on " .. t.model.Name .. ": " .. tostring(err))
+    end
     pcall(function() tool:Activate() end)
 end
 
 local function fireMelee(tool, t)
     local meleeController = tool:FindFirstChild("MeleeController") or tool:FindFirstChild("phantomController") or tool:FindFirstChild("phantomController ")
     if not meleeController then
-        dprint("No melee controller on", tool.Name)
+        sendError("No melee controller on " .. tool.Name)
         return
     end
 
@@ -359,9 +372,11 @@ local function fireMelee(tool, t)
                 Direction = direction
             })
         end)
-        dprint("Melee Invoke", success and "ok" or ("failed: " .. tostring(err)), "on", t.model.Name)
+        if not success then
+            sendError("Melee Invoke failed on " .. t.model.Name .. ": " .. tostring(err))
+        end
     else
-        dprint("No RemoteFunction on melee")
+        sendError("No RemoteFunction on melee: " .. tool.Name)
     end
 
     if remoteEvent then
@@ -641,18 +656,13 @@ task.spawn(function()
             if tool then
                 local t = getClosest()
                 if t then
-                    dprint("Targeting", t.model.Name, "with", tool.Name)
                     if tool:FindFirstChild("GunController") then
                         fireGun(tool, t)
                     else
                         fireMelee(tool, t)
                     end
                     fireCount = fireCount + 1
-                else
-                    dprint("No target found")
                 end
-            else
-                dprint("No tool equipped")
             end
         end
         task.wait(math.max(currentRate, getgenv().Aura.MinRate))
