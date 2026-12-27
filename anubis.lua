@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Left category sidebar
+-- Speed 0.25s, boss priority, ESP colors
 
 repeat task.wait() until game:IsLoaded()
 
@@ -237,7 +237,9 @@ local function getClosest()
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
     local root = char.HumanoidRootPart.Position
     local best, bestD = nil, getgenv().Aura.Range
-    for _, model in pairs(collectTargets()) do
+    local bosses = collectBosses()
+    local targets = #bosses > 0 and bosses or collectTargets()
+    for _, model in pairs(targets) do
         local hum = model:FindFirstChildOfClass("Humanoid")
         local part = model:FindFirstChild("Head") or model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model:FindFirstChild("UpperTorso")
         if not part or not hum then continue end
@@ -312,7 +314,7 @@ task.spawn(function()
                     if (root - plr.Character.HumanoidRootPart.Position).Magnitude <= getgenv().SpeedRange then inRange = true break end
                 end
             end
-            if inRange then speedLingerUntil = now + 0.5 end
+            if inRange then speedLingerUntil = now + 0.25 end
         end
         local shouldSpeed = getgenv().Speed and (inRange or now < speedLingerUntil)
         if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then LP.Character.Humanoid.WalkSpeed = shouldSpeed and getgenv().SpeedValue or 16 end
@@ -334,6 +336,17 @@ local function clearVisuals()
     for _, n in pairs(nametags) do if n and n.Parent then n:Destroy() end end nametags = {}
 end
 
+local function getESPColors(model)
+    local n = string.lower(model.Name or "")
+    if string.find(n, "phantom") or string.find(n, "super") then
+        return Color3.fromRGB(140, 40, 200), Color3.fromRGB(180, 80, 255)
+    elseif string.find(n, "king") or string.find(n, "black") then
+        return Color3.fromRGB(180, 30, 30), Color3.fromRGB(20, 20, 20)
+    else
+        return Color3.fromRGB(40, 180, 60), Color3.fromRGB(120, 70, 30)
+    end
+end
+
 RunService.RenderStepped:Connect(function()
     if not getgenv().ESP and not getgenv().Tracers and not getgenv().NameTags then clearVisuals() return end
     local allTargets = collectTargets() local bosses = collectBosses()
@@ -342,9 +355,13 @@ RunService.RenderStepped:Connect(function()
         if model and model.Parent then
             currentESP[model] = true
             if getgenv().ESP then
+                local fill, outline = getESPColors(model)
                 if not highlights[model] then
-                    local h = Instance.new("Highlight") h.FillColor = Color3.fromRGB(255, 50, 50) h.OutlineColor = Color3.fromRGB(255, 255, 255) h.FillTransparency = 0.4 h.OutlineTransparency = 0 h.Adornee = model h.Parent = model
+                    local h = Instance.new("Highlight") h.FillColor = fill h.OutlineColor = outline h.FillTransparency = 0.45 h.OutlineTransparency = 0 h.Adornee = model h.Parent = model
                     highlights[model] = h
+                else
+                    highlights[model].FillColor = fill
+                    highlights[model].OutlineColor = outline
                 end
             else if highlights[model] then highlights[model]:Destroy() highlights[model] = nil end end
         end
@@ -356,7 +373,7 @@ RunService.RenderStepped:Connect(function()
             local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
             if part then
                 if getgenv().Tracers and Drawing then
-                    if not tracers[model] then local line = Drawing.new("Line") line.Thickness = 2 line.Color = Color3.fromRGB(255, 80, 80) line.Transparency = 0.15 tracers[model] = line end
+                    if not tracers[model] then local line = Drawing.new("Line") line.Thickness = 1.5 line.Color = Color3.fromRGB(255, 60, 60) line.Transparency = 0.2 tracers[model] = line end
                     local camera = workspace.CurrentCamera local screenPos, onScreen = camera:WorldToViewportPoint(part.Position)
                     if onScreen then tracers[model].From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y) tracers[model].To = Vector2.new(screenPos.X, screenPos.Y) tracers[model].Visible = true else tracers[model].Visible = false end
                 else if tracers[model] then pcall(function() tracers[model]:Remove() end) tracers[model] = nil end end
