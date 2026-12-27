@@ -419,7 +419,7 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- Proximity Speed with 1s linger
+-- Proximity Speed with 0.5s linger
 local speedLingerUntil = 0
 task.spawn(function()
     while true do
@@ -443,7 +443,7 @@ task.spawn(function()
                 end
             end
             if inRange then
-                speedLingerUntil = now + 1
+                speedLingerUntil = now + 0.5
             end
         end
         local shouldSpeed = getgenv().Speed and (inRange or now < speedLingerUntil)
@@ -468,17 +468,17 @@ task.spawn(function()
     end
 end)
 
--- Visuals (tracers + nametags = bosses only)
+-- Visuals
 local highlights = {}
 local tracers = {}
 local nametags = {}
 
 local function clearVisuals()
-    for _, h in pairs(highlights) do if h then h:Destroy() end end
+    for _, h in pairs(highlights) do if h and h.Parent then h:Destroy() end end
     highlights = {}
-    for _, t in pairs(tracers) do if t then t:Remove() end end
+    for _, t in pairs(tracers) do if t then pcall(function() t:Remove() end) end end
     tracers = {}
-    for _, n in pairs(nametags) do if n then n:Destroy() end end
+    for _, n in pairs(nametags) do if n and n.Parent then n:Destroy() end end
     nametags = {}
 end
 
@@ -495,102 +495,109 @@ RunService.RenderStepped:Connect(function()
 
     -- ESP for all enemies
     for _, model in pairs(allTargets) do
-        currentESP[model] = true
-        local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
-        if not part then continue end
-
-        if getgenv().ESP then
-            if not highlights[model] then
-                local h = Instance.new("Highlight")
-                h.FillColor = Color3.fromRGB(255, 50, 50)
-                h.OutlineColor = Color3.fromRGB(255, 255, 255)
-                h.FillTransparency = 0.4
-                h.OutlineTransparency = 0
-                h.Adornee = model
-                h.Parent = model
-                highlights[model] = h
-            end
-        else
-            if highlights[model] then
-                highlights[model]:Destroy()
-                highlights[model] = nil
+        if model and model.Parent then
+            currentESP[model] = true
+            local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
+            if part then
+                if getgenv().ESP then
+                    if not highlights[model] then
+                        local h = Instance.new("Highlight")
+                        h.FillColor = Color3.fromRGB(255, 50, 50)
+                        h.OutlineColor = Color3.fromRGB(255, 255, 255)
+                        h.FillTransparency = 0.4
+                        h.OutlineTransparency = 0
+                        h.Adornee = model
+                        h.Parent = model
+                        highlights[model] = h
+                    end
+                else
+                    if highlights[model] then
+                        highlights[model]:Destroy()
+                        highlights[model] = nil
+                    end
+                end
             end
         end
     end
 
     -- Tracers + NameTags for bosses only
     for _, model in pairs(bosses) do
-        currentBoss[model] = true
-        local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
-        if not part then continue end
+        if model and model.Parent then
+            currentBoss[model] = true
+            local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
+            if part then
+                -- Tracers
+                if getgenv().Tracers and Drawing then
+                    if not tracers[model] then
+                        local line = Drawing.new("Line")
+                        line.Thickness = 2
+                        line.Color = Color3.fromRGB(255, 80, 80)
+                        line.Transparency = 0.15
+                        tracers[model] = line
+                    end
+                    local camera = workspace.CurrentCamera
+                    local screenPos, onScreen = camera:WorldToViewportPoint(part.Position)
+                    if onScreen then
+                        tracers[model].From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y)
+                        tracers[model].To = Vector2.new(screenPos.X, screenPos.Y)
+                        tracers[model].Visible = true
+                    else
+                        tracers[model].Visible = false
+                    end
+                else
+                    if tracers[model] then
+                        pcall(function() tracers[model]:Remove() end)
+                        tracers[model] = nil
+                    end
+                end
 
-        if getgenv().Tracers and Drawing then
-            if not tracers[model] then
-                local line = Drawing.new("Line")
-                line.Thickness = 2
-                line.Color = Color3.fromRGB(255, 80, 80)
-                line.Transparency = 0.2
-                tracers[model] = line
-            end
-            local camera = workspace.CurrentCamera
-            local screenPos, onScreen = camera:WorldToViewportPoint(part.Position)
-            if onScreen then
-                tracers[model].From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y)
-                tracers[model].To = Vector2.new(screenPos.X, screenPos.Y)
-                tracers[model].Visible = true
-            else
-                tracers[model].Visible = false
-            end
-        else
-            if tracers[model] then
-                tracers[model]:Remove()
-                tracers[model] = nil
-            end
-        end
-
-        if getgenv().NameTags then
-            if not nametags[model] then
-                local bb = Instance.new("BillboardGui")
-                bb.Size = UDim2.new(0, 120, 0, 28)
-                bb.StudsOffset = Vector3.new(0, 3.5, 0)
-                bb.AlwaysOnTop = true
-                bb.Adornee = part
-                bb.Parent = model
-                local label = Instance.new("TextLabel")
-                label.Size = UDim2.new(1, 0, 1, 0)
-                label.BackgroundTransparency = 1
-                label.Text = model.Name
-                label.TextColor3 = Color3.fromRGB(255, 100, 100)
-                label.Font = Enum.Font.GothamBold
-                label.TextSize = 14
-                label.TextStrokeTransparency = 0.5
-                label.Parent = bb
-                nametags[model] = bb
-            end
-        else
-            if nametags[model] then
-                nametags[model]:Destroy()
-                nametags[model] = nil
+                -- NameTags
+                if getgenv().NameTags then
+                    if not nametags[model] then
+                        local bb = Instance.new("BillboardGui")
+                        bb.Size = UDim2.new(0, 140, 0, 30)
+                        bb.StudsOffset = Vector3.new(0, 4, 0)
+                        bb.AlwaysOnTop = true
+                        bb.MaxDistance = 500
+                        bb.Adornee = part
+                        bb.Parent = model
+                        local label = Instance.new("TextLabel")
+                        label.Size = UDim2.new(1, 0, 1, 0)
+                        label.BackgroundTransparency = 1
+                        label.Text = model.Name
+                        label.TextColor3 = Color3.fromRGB(255, 90, 90)
+                        label.Font = Enum.Font.GothamBold
+                        label.TextSize = 15
+                        label.TextStrokeTransparency = 0.4
+                        label.Parent = bb
+                        nametags[model] = bb
+                    end
+                else
+                    if nametags[model] then
+                        nametags[model]:Destroy()
+                        nametags[model] = nil
+                    end
+                end
             end
         end
     end
 
-    -- Cleanup
+    -- Cleanup dead/removed
     for model, h in pairs(highlights) do
-        if not currentESP[model] then
-            h:Destroy()
+        if not currentESP[model] or not model.Parent then
+            if h and h.Parent then h:Destroy() end
             highlights[model] = nil
         end
     end
     for model, t in pairs(tracers) do
-        if not currentBoss[model] then
-            t:Remove()
+        if not currentBoss[model] or not model.Parent then
+            if t then pcall(function() t:Remove() end) end
             tracers[model] = nil
         end
     end
     for model, n in pairs(nametags) do
-        if not currentBoss[model] then
-            n:Destroy()
+        if not currentBoss[model] or not model.Parent then
+            if n and n.Parent then n:Destroy() end
             nametags[model] = nil
         end
     end
