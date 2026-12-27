@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Closer Vape layout
+-- Left category sidebar
 
 repeat task.wait() until game:IsLoaded()
 
@@ -398,7 +398,7 @@ task.spawn(function()
     end
 end)
 
--- Closer Vape layout
+-- Left sidebar + panels
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
@@ -406,41 +406,72 @@ ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 ScreenGui.Parent = LP:WaitForChild("PlayerGui")
 
 local SearchBar = Instance.new("TextBox")
-SearchBar.Size = UDim2.new(0, 160, 0, 26)
-SearchBar.Position = UDim2.new(0.5, -80, 0, 6)
-SearchBar.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+SearchBar.Size = UDim2.new(0, 150, 0, 24)
+SearchBar.Position = UDim2.new(0.5, -75, 0, 4)
+SearchBar.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
 SearchBar.Text = ""
 SearchBar.PlaceholderText = "Search"
-SearchBar.PlaceholderColor3 = Color3.fromRGB(110, 110, 110)
-SearchBar.TextColor3 = Color3.fromRGB(220, 220, 220)
+SearchBar.PlaceholderColor3 = Color3.fromRGB(100, 100, 100)
+SearchBar.TextColor3 = Color3.fromRGB(210, 210, 210)
 SearchBar.Font = Enum.Font.SourceSans
-SearchBar.TextSize = 12
+SearchBar.TextSize = 11
 SearchBar.ClearTextOnFocus = false
 SearchBar.Parent = ScreenGui
 
 local searchCorner = Instance.new("UICorner") searchCorner.CornerRadius = UDim.new(0, 2) searchCorner.Parent = SearchBar
-local searchStroke = Instance.new("UIStroke") searchStroke.Color = Color3.fromRGB(40, 40, 40) searchStroke.Thickness = 1 searchStroke.Parent = SearchBar
+local searchStroke = Instance.new("UIStroke") searchStroke.Color = Color3.fromRGB(35, 35, 35) searchStroke.Thickness = 1 searchStroke.Parent = SearchBar
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 110, 0, 0)
+Sidebar.AutomaticSize = Enum.AutomaticSize.Y
+Sidebar.Position = UDim2.new(0, 8, 0, 36)
+Sidebar.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = ScreenGui
+
+local sideCorner = Instance.new("UICorner") sideCorner.CornerRadius = UDim.new(0, 2) sideCorner.Parent = Sidebar
+local sideStroke = Instance.new("UIStroke") sideStroke.Color = Color3.fromRGB(35, 35, 35) sideStroke.Thickness = 1 sideStroke.Parent = Sidebar
+
+local sideList = Instance.new("UIListLayout") sideList.Padding = UDim.new(0, 0) sideList.Parent = Sidebar
+
+local function createCategoryButton(name, panel)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 22)
+    btn.BackgroundColor3 = Color3.fromRGB(14, 14, 14)
+    btn.Text = "  " .. name
+    btn.TextColor3 = Color3.fromRGB(170, 170, 170)
+    btn.Font = Enum.Font.SourceSans
+    btn.TextSize = 11
+    btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.AutoButtonColor = false
+    btn.Parent = Sidebar
+
+    btn.MouseButton1Click:Connect(function()
+        panel.Visible = not panel.Visible
+    end)
+    return btn
+end
 
 local function createPanel(name, x)
     local panel = Instance.new("Frame")
     panel.Name = name
-    panel.Size = UDim2.new(0, 160, 0, 0)
+    panel.Size = UDim2.new(0, 150, 0, 0)
     panel.AutomaticSize = Enum.AutomaticSize.Y
-    panel.Position = UDim2.new(0, x, 0, 42)
+    panel.Position = UDim2.new(0, x, 0, 36)
     panel.BackgroundColor3 = Color3.fromRGB(16, 16, 16)
     panel.BorderSizePixel = 0
     panel.Parent = ScreenGui
 
     local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 2) corner.Parent = panel
-    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(40, 40, 40) stroke.Thickness = 1 stroke.Parent = panel
+    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(35, 35, 35) stroke.Thickness = 1 stroke.Parent = panel
 
     local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, 0, 0, 22)
+    title.Size = UDim2.new(1, 0, 0, 20)
     title.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
     title.Text = name
-    title.TextColor3 = Color3.fromRGB(180, 180, 180)
+    title.TextColor3 = Color3.fromRGB(170, 170, 170)
     title.Font = Enum.Font.SourceSansBold
-    title.TextSize = 12
+    title.TextSize = 11
     title.Parent = panel
 
     local titleCorner = Instance.new("UICorner") titleCorner.CornerRadius = UDim.new(0, 2) titleCorner.Parent = title
@@ -450,15 +481,19 @@ local function createPanel(name, x)
     return panel
 end
 
-local Combat = createPanel("Combat", 12)
-local Visuals = createPanel("Visuals", 182)
-local Misc = createPanel("Misc", 352)
+local Combat = createPanel("Combat", 128)
+local Visuals = createPanel("Visuals", 288)
+local Misc = createPanel("Misc", 448)
+
+createCategoryButton("Combat", Combat)
+createCategoryButton("Visuals", Visuals)
+createCategoryButton("Misc", Misc)
 
 local allRows = {}
 
 local function createToggle(parent, name, callback)
     local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, -2, 0, 24)
+    row.Size = UDim2.new(1, -2, 0, 22)
     row.BackgroundTransparency = 1
     row.Parent = parent
     row.Name = name
@@ -466,12 +501,12 @@ local function createToggle(parent, name, callback)
     table.insert(allRows, {row = row, name = string.lower(name), parent = parent})
 
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -18, 1, 0)
-    btn.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+    btn.Size = UDim2.new(1, -16, 1, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
     btn.Text = "  " .. name
-    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.TextColor3 = Color3.fromRGB(190, 190, 190)
     btn.Font = Enum.Font.SourceSans
-    btn.TextSize = 11
+    btn.TextSize = 10
     btn.TextXAlignment = Enum.TextXAlignment.Left
     btn.AutoButtonColor = false
     btn.Parent = row
@@ -479,19 +514,19 @@ local function createToggle(parent, name, callback)
     local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 1) corner.Parent = btn
 
     local options = Instance.new("TextButton")
-    options.Size = UDim2.new(0, 16, 1, 0)
-    options.Position = UDim2.new(1, -16, 0, 0)
+    options.Size = UDim2.new(0, 14, 1, 0)
+    options.Position = UDim2.new(1, -14, 0, 0)
     options.BackgroundTransparency = 1
     options.Text = "⋮"
-    options.TextColor3 = Color3.fromRGB(130, 130, 130)
+    options.TextColor3 = Color3.fromRGB(120, 120, 120)
     options.Font = Enum.Font.SourceSans
-    options.TextSize = 12
+    options.TextSize = 11
     options.Parent = row
 
     local enabled = false
     btn.MouseButton1Click:Connect(function()
         enabled = not enabled
-        btn.BackgroundColor3 = enabled and Color3.fromRGB(5, 134, 105) or Color3.fromRGB(24, 24, 24)
+        btn.BackgroundColor3 = enabled and Color3.fromRGB(5, 134, 105) or Color3.fromRGB(22, 22, 22)
         callback(enabled)
     end)
 
@@ -520,23 +555,22 @@ SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
 end)
 
 local toggleBtn = Instance.new("TextButton")
-toggleBtn.Size = UDim2.new(0, 30, 0, 30)
-toggleBtn.Position = UDim2.new(1, -40, 0, 4)
+toggleBtn.Size = UDim2.new(0, 28, 0, 28)
+toggleBtn.Position = UDim2.new(1, -38, 0, 4)
 toggleBtn.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
 toggleBtn.Text = "G"
 toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 toggleBtn.Font = Enum.Font.SourceSansBold
-toggleBtn.TextSize = 13
+toggleBtn.TextSize = 12
 toggleBtn.Parent = ScreenGui
 
 local corner4 = Instance.new("UICorner") corner4.CornerRadius = UDim.new(1, 0) corner4.Parent = toggleBtn
 
-local panels = {Combat, Visuals, Misc}
+local panels = {Combat, Visuals, Misc, Sidebar, SearchBar}
 local shown = true
 toggleBtn.MouseButton1Click:Connect(function()
     shown = not shown
     for _, p in pairs(panels) do p.Visible = shown end
-    SearchBar.Visible = shown
 end)
 
 print("Grok Zombie Rush loaded")
