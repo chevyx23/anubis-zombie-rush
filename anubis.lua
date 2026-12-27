@@ -6,10 +6,12 @@ getgenv().Aura = {
     Headshot = true,
     AutoRate = true,
     MinRate = 0.02,
-    MaxRate = 0.12
+    MaxRate = 0.15
 }
 getgenv().Speed = false
 getgenv().NoClip = false
+getgenv().Fly = false
+getgenv().FlySpeed = 80
 getgenv().ESP = false
 getgenv().Tracers = false
 getgenv().NameTags = false
@@ -45,6 +47,39 @@ local function sendError(text)
         }), Enum.HttpContentType.ApplicationJson)
     end)
 end
+
+-- Silent auto-tuner (always on)
+local lastHealth = {}
+local damageTicks = 0
+local noDamageTicks = 0
+local currentRate = getgenv().Aura.Firerate
+
+local function trackDamage(model)
+    local hum = model:FindFirstChildOfClass("Humanoid")
+    if not hum then return end
+    local prev = lastHealth[model] or hum.Health
+    if hum.Health < prev then
+        damageTicks = damageTicks + 1
+        noDamageTicks = 0
+    else
+        noDamageTicks = noDamageTicks + 1
+    end
+    lastHealth[model] = hum.Health
+end
+
+task.spawn(function()
+    while true do
+        task.wait(2)
+        -- if no damage for a while, slow down
+        if noDamageTicks > 8 then
+            currentRate = math.min(currentRate + 0.008, getgenv().Aura.MaxRate)
+            noDamageTicks = 0
+        elseif damageTicks > 5 then
+            currentRate = math.max(currentRate - 0.004, getgenv().Aura.MinRate)
+            damageTicks = 0
+        end
+    end
+end)
 
 -- Fake loading (full black)
 local LoadingGui = Instance.new("ScreenGui")
@@ -230,6 +265,7 @@ addModule(visualsList, "Kill Effects", true, function(v) getgenv().KillEffects =
 
 addModule(miscList, "Speed", false, function(v) getgenv().Speed = v end)
 addModule(miscList, "No Clip", false, function(v) getgenv().NoClip = v end)
+addModule(miscList, "Fly", false, function(v) getgenv().Fly = v end)
 addModule(miscList, "Debug", false, function(v) getgenv().Debug = v end)
 
 -- Copy debug log button
@@ -347,7 +383,9 @@ local function fireGun(tool, t)
     end)
     if not success then
         sendError("Gun fire failed on " .. t.model.Name .. ": " .. tostring(err))
+        noDamageTicks = noDamageTicks + 2
     end
+    trackDamage(t.model)
     pcall(function() tool:Activate() end)
 end
 
@@ -374,10 +412,13 @@ local function fireMelee(tool, t)
         end)
         if not success then
             sendError("Melee Invoke failed on " .. t.model.Name .. ": " .. tostring(err))
+            noDamageTicks = noDamageTicks + 2
         end
     else
         sendError("No RemoteFunction on melee: " .. tool.Name)
     end
+
+    trackDamage(t.model)
 
     if remoteEvent then
         pcall(function()
@@ -486,6 +527,44 @@ task.spawn(function()
             end
         end
         task.wait()
+    end
+end)
+
+-- Fly
+local flyBV
+local flying = false
+RunService.RenderStepped:Connect(function()
+    if getgenv().Fly and LP.Character and LP.Character:FindFirstChild("HumanoidRootPart") then
+        local root = LP.Character.HumanoidRootPart
+        local hum = LP.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum.PlatformStand = true end
+        if not flyBV or not flyBV.Parent then
+            flyBV = Instance.new("BodyVelocity")
+            flyBV.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+            flyBV.Parent = root
+        end
+        local cam = workspace.CurrentCamera
+        local move = Vector3.new()
+        if UIS:IsKeyDown(Enum.KeyCode.W) then move = move + cam.CFrame.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.S) then move = move - cam.CFrame.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.A) then move = move - cam.CFrame.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.D) then move = move + cam.CFrame.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0, 1, 0) end
+        if UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.LeftShift) then move = move - Vector3.new(0, 1, 0) end
+        if move.Magnitude > 0 then
+            flyBV.Velocity = move.Unit * getgenv().FlySpeed
+        else
+            flyBV.Velocity = Vector3.new(0, 0, 0)
+        end
+        flying = true
+    else
+        if flying then
+            if flyBV then flyBV:Destroy() flyBV = nil end
+            if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
+                LP.Character.Humanoid.PlatformStand = false
+            end
+            flying = false
+        end
     end
 end)
 
@@ -630,7 +709,6 @@ end)
 
 local fireCount = 0
 local lastCheck = tick()
-local currentRate = getgenv().Aura.Firerate
 
 task.spawn(function()
     while true do
@@ -640,9 +718,9 @@ task.spawn(function()
             local cps = fireCount / math.max(now - lastCheck, 0.001)
             fireCount = 0
             lastCheck = now
-            if cps > 25 then
+            if cps > 22 then
                 currentRate = math.min(currentRate + 0.01, getgenv().Aura.MaxRate)
-            elseif cps < 12 then
+            elseif cps < 10 then
                 currentRate = math.max(currentRate - 0.005, getgenv().Aura.MinRate)
             end
         end
