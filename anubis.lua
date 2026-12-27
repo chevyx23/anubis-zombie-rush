@@ -1,11 +1,8 @@
--- Grok Zombie Rush loader
 repeat task.wait() until game:IsLoaded()
-
 local chunks = {}
-for i = 0, 10 do
-    table.insert(chunks, string.format("c%02d.lua", i))
+for i = 0, 9 do
+    table.insert(chunks, string.format("n%02d.lua", i))
 end
-
 local full = {}
 for _, name in ipairs(chunks) do
     local url = "https://raw.githubusercontent.com/chevyx23/anubis-zombie-rush/main/" .. name .. "?t=" .. tick()
@@ -14,12 +11,10 @@ for _, name in ipairs(chunks) do
         table.insert(full, src)
     end
 end
-
 local combined = table.concat(full, "\n")
 local fn, err = loadstring(combined)
 if fn then
     fn()
-    print("Grok Zombie Rush loaded")
 else
     warn("load error: " .. tostring(err))
 end
