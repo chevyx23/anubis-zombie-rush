@@ -1,0 +1,11 @@
+    icon.Position = UDim2.new(0, 5, 0, 5)
+    icon.BackgroundTransparency = 1
+    icon.Text = isError and "!" or "i"
+    icon.TextColor3 = isError and Color3.fromRGB(255, 60, 60) or Color3.fromRGB(170, 170, 170)
+    icon.Font = Enum.Font.SourceSansBold
+    icon.TextSize = 11
+    icon.Parent = notif
+    local titleLabel = Instance.new("TextLabel")
+    titleLabel.Size = UDim2.new(1, -28, 0, 14)
+    titleLabel.Position = UDim2.new(0, 22, 0, 4)
+    titleLabel.BackgroundTransparency = 1
