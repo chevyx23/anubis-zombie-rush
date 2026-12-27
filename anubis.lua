@@ -17,13 +17,11 @@ getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().Debug = false
-getgenv().Webhook = "" -- paste your discord webhook here if you want
 
 local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
-local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
@@ -35,15 +33,6 @@ local function dprint(...)
     table.insert(debugLog, os.date("%H:%M:%S") .. " | " .. msg)
     if #debugLog > 100 then table.remove(debugLog, 1) end
     print("[Grok Debug] " .. msg)
-end
-
-local function sendWebhook(text)
-    if getgenv().Webhook == "" or not getgenv().Webhook then return end
-    pcall(function()
-        HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({
-            content = "```\n" .. text .. "\n```"
-        }), Enum.HttpContentType.ApplicationJson)
-    end)
 end
 
 -- Fake loading (full black)
@@ -250,7 +239,6 @@ copyBtn.MouseButton1Click:Connect(function()
     else
         print(full)
     end
-    sendWebhook(full)
 end)
 
 local function isBoss(model)
