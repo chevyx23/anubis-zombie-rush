@@ -377,7 +377,7 @@ ScreenGui.Parent = game:GetService("CoreGui")
 local LogoBtn = Instance.new("TextButton")
 LogoBtn.Size = UDim2.new(0, 36, 0, 36)
 LogoBtn.Position = UDim2.new(1, -46, 0, 8)
-LogoBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+LogoBtn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 LogoBtn.Text = "G"
 LogoBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 LogoBtn.Font = Enum.Font.GothamBold
@@ -386,120 +386,114 @@ LogoBtn.ZIndex = 10
 LogoBtn.Parent = ScreenGui
 Instance.new("UICorner", LogoBtn).CornerRadius = UDim.new(1, 0)
 
-local MainContainer = Instance.new("Frame")
-MainContainer.Size = UDim2.new(0, 320, 0, 200)
-MainContainer.Position = UDim2.new(0, 10, 0.15, 0)
-MainContainer.BackgroundTransparency = 1
-MainContainer.Visible = false
-MainContainer.Parent = ScreenGui
+local ClickGui = Instance.new("Frame")
+ClickGui.Name = "ClickGui"
+ClickGui.Size = UDim2.new(1, 0, 1, 0)
+ClickGui.BackgroundTransparency = 1
+ClickGui.Visible = false
+ClickGui.Parent = ScreenGui
 
 LogoBtn.MouseButton1Click:Connect(function()
-    MainContainer.Visible = not MainContainer.Visible
+    ClickGui.Visible = not ClickGui.Visible
 end)
 
 UIS.InputBegan:Connect(function(input, gpe)
     if gpe then return end
     if input.KeyCode == Enum.KeyCode.RightShift then
-        MainContainer.Visible = not MainContainer.Visible
+        ClickGui.Visible = not ClickGui.Visible
     end
 end)
 
-local function createPanel(name, x)
-    local panel = Instance.new("Frame")
-    panel.Size = UDim2.new(0, 100, 0, 180)
-    panel.Position = UDim2.new(0, x, 0, 0)
-    panel.BackgroundColor3 = Color3.fromRGB(16, 16, 20)
-    panel.BorderSizePixel = 0
-    panel.Parent = MainContainer
-    Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 6)
+local function createWindow(name, posX)
+    local window = Instance.new("Frame")
+    window.Name = name
+    window.Size = UDim2.new(0, 180, 0, 30)
+    window.Position = UDim2.new(0, posX, 0.12, 0)
+    window.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    window.BorderSizePixel = 0
+    window.Parent = ClickGui
+    Instance.new("UICorner", window).CornerRadius = UDim.new(0, 4)
 
-    local header = Instance.new("TextLabel")
-    header.Size = UDim2.new(1, 0, 0, 22)
-    header.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
-    header.Text = name
-    header.TextColor3 = Color3.fromRGB(210, 210, 210)
-    header.Font = Enum.Font.GothamBold
-    header.TextSize = 12
-    header.Parent = panel
-    Instance.new("UICorner", header).CornerRadius = UDim.new(0, 6)
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 28)
+    title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    title.Text = "  " .. name
+    title.TextColor3 = Color3.fromRGB(210, 210, 210)
+    title.Font = Enum.Font.SourceSansBold
+    title.TextSize = 16
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = window
+    Instance.new("UICorner", title).CornerRadius = UDim.new(0, 4)
 
-    local list = Instance.new("ScrollingFrame")
-    list.Size = UDim2.new(1, -4, 1, -26)
-    list.Position = UDim2.new(0, 2, 0, 24)
-    list.BackgroundTransparency = 1
-    list.ScrollBarThickness = 0
-    list.CanvasSize = UDim2.new(0, 0, 0, 0)
-    list.Parent = panel
+    local children = Instance.new("Frame")
+    children.Name = "Children"
+    children.Size = UDim2.new(1, 0, 0, 0)
+    children.Position = UDim2.new(0, 0, 0, 28)
+    children.BackgroundTransparency = 1
+    children.Parent = window
 
     local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0, 2)
-    layout.Parent = list
+    layout.SortOrder = Enum.SortOrder.LayoutOrder
+    layout.Padding = UDim.new(0, 1)
+    layout.Parent = children
+
     layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        list.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 2)
+        local h = layout.AbsoluteContentSize.Y
+        children.Size = UDim2.new(1, 0, 0, h)
+        window.Size = UDim2.new(0, 180, 0, 28 + h)
     end)
 
-    return panel, list
+    return children
 end
 
-local combatPanel, combatList = createPanel("Combat", 0)
-local visualsPanel, visualsList = createPanel("Visuals", 110)
-local miscPanel, miscList = createPanel("Misc", 220)
+local combatChildren = createWindow("Combat", 10)
+local visualsChildren = createWindow("Visuals", 200)
+local miscChildren = createWindow("Misc", 390)
 
-local function addModule(parent, name, defaultOn, callback)
+local function createModule(parent, name, defaultOn, callback)
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, 0, 0, 22)
-    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(26, 26, 32)
-    btn.Text = name
+    btn.Size = UDim2.new(1, -8, 0, 26)
+    btn.Position = UDim2.new(0, 4, 0, 0)
+    btn.BackgroundColor3 = defaultOn and Color3.fromRGB(5, 134, 105) or Color3.fromRGB(26, 25, 26)
+    btn.Text = "  " .. name
     btn.TextColor3 = Color3.fromRGB(220, 220, 220)
-    btn.Font = Enum.Font.Gotham
-    btn.TextSize = 11
+    btn.Font = Enum.Font.SourceSans
+    btn.TextSize = 15
     btn.TextXAlignment = Enum.TextXAlignment.Left
+    btn.AutoButtonColor = false
     btn.Parent = parent
     Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 4)
-
-    local pad = Instance.new("UIPadding")
-    pad.PaddingLeft = UDim.new(0, 6)
-    pad.Parent = btn
 
     local state = defaultOn
     btn.MouseButton1Click:Connect(function()
         state = not state
-        btn.BackgroundColor3 = state and Color3.fromRGB(40, 160, 90) or Color3.fromRGB(26, 26, 32)
+        btn.BackgroundColor3 = state and Color3.fromRGB(5, 134, 105) or Color3.fromRGB(26, 25, 26)
         if callback then callback(state) end
     end)
     return btn
 end
 
-addModule(combatList, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
+createModule(combatChildren, "Aura", false, function(v) getgenv().Aura.Enabled = v end)
 
-addModule(visualsList, "ESP", false, function(v) getgenv().ESP = v end)
-addModule(visualsList, "Tracers", false, function(v) getgenv().Tracers = v end)
-addModule(visualsList, "NameTags", false, function(v) getgenv().NameTags = v end)
-addModule(visualsList, "Kill Effects", true, function(v) getgenv().KillEffects = v end)
+createModule(visualsChildren, "ESP", false, function(v) getgenv().ESP = v end)
+createModule(visualsChildren, "Tracers", false, function(v) getgenv().Tracers = v end)
+createModule(visualsChildren, "NameTags", false, function(v) getgenv().NameTags = v end)
+createModule(visualsChildren, "Kill Effects", true, function(v) getgenv().KillEffects = v end)
 
-addModule(miscList, "Speed", false, function(v) getgenv().Speed = v end)
-addModule(miscList, "No Clip", false, function(v) getgenv().NoClip = v end)
-addModule(miscList, "Fly", false, function(v)
+createModule(miscChildren, "Speed", false, function(v) getgenv().Speed = v end)
+createModule(miscChildren, "No Clip", false, function(v) getgenv().NoClip = v end)
+createModule(miscChildren, "Fly", false, function(v)
     getgenv().Fly = v
     toggleFly(v)
 end)
-addModule(miscList, "Debug", false, function(v) getgenv().Debug = v end)
+createModule(miscChildren, "Debug", false, function(v) getgenv().Debug = v end)
 
--- Copy debug log button
-local copyBtn = Instance.new("TextButton")
-copyBtn.Size = UDim2.new(1, 0, 0, 22)
-copyBtn.BackgroundColor3 = Color3.fromRGB(40, 80, 160)
-copyBtn.Text = "Copy Debug"
-copyBtn.TextColor3 = Color3.fromRGB(220, 220, 220)
-copyBtn.Font = Enum.Font.Gotham
-copyBtn.TextSize = 11
-copyBtn.Parent = miscList
-Instance.new("UICorner", copyBtn).CornerRadius = UDim.new(0, 4)
-copyBtn.MouseButton1Click:Connect(function()
+-- Copy debug
+local copyBtn = createModule(miscChildren, "Copy Debug", false, function()
     local full = table.concat(debugLog, "\n")
     if setclipboard then
         setclipboard(full)
-        dprint("Debug log copied to clipboard")
+        dprint("Debug log copied")
     else
         print(full)
     end
@@ -773,7 +767,6 @@ RunService.RenderStepped:Connect(function()
     local currentBoss = {}
     local currentNamedBoss = {}
 
-    -- ESP for all enemies
     for _, model in pairs(allTargets) do
         if model and model.Parent then
             currentESP[model] = true
@@ -800,7 +793,6 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
-    -- Tracers for all bosses, NameTags only for named bosses
     for _, model in pairs(bosses) do
         if model and model.Parent then
             currentBoss[model] = true
@@ -809,7 +801,6 @@ RunService.RenderStepped:Connect(function()
             end
             local part = model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model.PrimaryPart
             if part then
-                -- Tracers (all bosses)
                 if getgenv().Tracers and Drawing then
                     if not tracers[model] then
                         local line = Drawing.new("Line")
@@ -834,7 +825,6 @@ RunService.RenderStepped:Connect(function()
                     end
                 end
 
-                -- NameTags only for Slime Zombie / Zombie King / Super Phantom
                 if getgenv().NameTags and isNamedBoss(model) then
                     if not nametags[model] then
                         local bb = Instance.new("BillboardGui")
@@ -865,7 +855,6 @@ RunService.RenderStepped:Connect(function()
         end
     end
 
-    -- Cleanup
     for model, h in pairs(highlights) do
         if not currentESP[model] or not model.Parent then
             if h and h.Parent then h:Destroy() end
@@ -976,7 +965,7 @@ task.spawn(function()
         task.wait(0.025)
     end
     LoadingGui:Destroy()
-    MainContainer.Visible = true
+    ClickGui.Visible = true
 end)
 
 print("Grok Zombie Rush loaded")
