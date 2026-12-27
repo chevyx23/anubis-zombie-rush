@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Tighter spacing + colored range rings
+-- No options buttons, fixed range rings
 
 repeat task.wait() until game:IsLoaded()
 
@@ -23,7 +23,7 @@ getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().RangeDebug = false
 
--- Notifications (slide out left)
+-- Notifications
 local NotifGui = Instance.new("ScreenGui")
 NotifGui.Name = "GrokNotifs"
 NotifGui.ResetOnSpawn = false
@@ -418,7 +418,7 @@ local function getESPColors(model)
     end
 end
 
--- Range debug rings (red 0-33.3, yellow 33.3-66.6, orange 66.6-100)
+-- Range rings: red 0-33.3, yellow 33.3-66.6, orange 66.6-100 (thin rings)
 local rangeRings = {}
 local function clearRings()
     for _, p in pairs(rangeRings) do if p and p.Parent then p:Destroy() end end
@@ -434,12 +434,12 @@ local function updateRangeCircle()
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
     local root = char.HumanoidRootPart
     local pos = root.Position
-    local colors = {
-        {r = 33.3, c = Color3.fromRGB(255, 50, 50)},
-        {r = 66.6, c = Color3.fromRGB(255, 220, 50)},
-        {r = 100, c = Color3.fromRGB(255, 140, 30)}
+    local rings = {
+        {outer = 33.3, color = Color3.fromRGB(255, 40, 40)},
+        {outer = 66.6, color = Color3.fromRGB(255, 220, 40)},
+        {outer = 100, color = Color3.fromRGB(255, 140, 20)}
     }
-    for i, data in ipairs(colors) do
+    for i, data in ipairs(rings) do
         local ring = rangeRings[i]
         if not ring then
             ring = Instance.new("Part")
@@ -451,11 +451,11 @@ local function updateRangeCircle()
             ring.Parent = workspace
             rangeRings[i] = ring
         end
-        local size = data.r * 2
-        ring.Size = Vector3.new(0.15, size, size)
-        ring.CFrame = CFrame.new(pos.X, pos.Y - 2.7 - (i * 0.05), pos.Z) * CFrame.Angles(0, 0, math.rad(90))
-        ring.Color = data.c
-        ring.Transparency = 0.65
+        local size = data.outer * 2
+        ring.Size = Vector3.new(0.08, size, size)
+        ring.CFrame = CFrame.new(pos.X, pos.Y - 2.6 - (i * 0.03), pos.Z) * CFrame.Angles(0, 0, math.rad(90))
+        ring.Color = data.color
+        ring.Transparency = 0.55
     end
 end
 
@@ -528,7 +528,7 @@ task.spawn(function()
     end
 end)
 
--- Tighter black/white GUI
+-- Tighter GUI, no options buttons
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
@@ -644,7 +644,7 @@ local function createToggle(parent, name, callback)
     table.insert(allRows, {row = row, name = string.lower(name), parent = parent})
 
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(1, -10, 1, 0)
+    btn.Size = UDim2.new(1, 0, 1, 0)
     btn.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
     btn.Text = name
     btn.TextColor3 = Color3.fromRGB(220, 220, 220)
@@ -655,16 +655,6 @@ local function createToggle(parent, name, callback)
     btn.Parent = row
 
     local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 1) corner.Parent = btn
-
-    local options = Instance.new("TextButton")
-    options.Size = UDim2.new(0, 8, 1, 0)
-    options.Position = UDim2.new(1, -8, 0, 0)
-    options.BackgroundTransparency = 1
-    options.Text = "⋮"
-    options.TextColor3 = Color3.fromRGB(100, 100, 100)
-    options.Font = Enum.Font.SourceSans
-    options.TextSize = 9
-    options.Parent = row
 
     local enabled = false
     btn.MouseButton1Click:Connect(function()
