@@ -1,15 +1,14 @@
-local WeaponEvent = RS:FindFirstChild("WeaponEvent") or (RS:FindFirstChild("Remotes") and RS.Remotes:FindFirstChild("WeaponEvent"))
+local WeaponEvent = RS:FindFirstChild("WeaponEvent") or RS:FindFirstChild("RemoteEvent") or RS:FindFirstChild("RemoteFunction")
+local MeleeController = RS:FindFirstChild("MeleeController")
 
-getgenv().Aura = { Enabled = false, Range = 100, Firerate = 0.045 }
-getgenv().Speed = false
-getgenv().NoClip = false
-getgenv().Fly = false
+getgenv().Aura = {Enabled = false, Firerate = 0.045, Range = 100}
 getgenv().ESP = false
 getgenv().Tracers = false
 getgenv().NameTags = false
-getgenv().KillEffects = true
+getgenv().KillEffects = false
+getgenv().Speed = false
 getgenv().SpeedValue = 50
-getgenv().SpeedRange = 12
-
-local guiReady = false
-local blur = Instance.new("BlurEffect")
+getgenv().SpeedRange = 15
+getgenv().Fly = false
+getgenv().NoClip = false
+getgenv().RangeDebug = false
