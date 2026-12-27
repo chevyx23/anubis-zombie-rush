@@ -1,14 +1,23 @@
 -- Grok Zombie Rush loader
 repeat task.wait() until game:IsLoaded()
 
-local parts = {"main.lua", "part1.lua", "part2.lua", "part3.lua", "part4.lua", "part5.lua", "part6.lua"}
-for _, name in ipairs(parts) do
+local chunks = {}
+for i = 0, 26 do
+    table.insert(chunks, string.format("chunk%02d.lua", i))
+end
+
+for _, name in ipairs(chunks) do
     local url = "https://raw.githubusercontent.com/chevyx23/anubis-zombie-rush/main/" .. name .. "?t=" .. tick()
     local ok, src = pcall(game.HttpGet, game, url)
-    if ok and src and #src > 50 then
-        loadstring(src)()
+    if ok and src and #src > 20 then
+        local fn, err = loadstring(src)
+        if fn then
+            fn()
+        else
+            warn("load error in " .. name .. ": " .. tostring(err))
+        end
     else
-        warn("failed to load " .. name)
+        warn("failed to fetch " .. name)
     end
 end
-print("Grok Zombie Rush all parts loaded")
+print("Grok Zombie Rush all chunks loaded")
