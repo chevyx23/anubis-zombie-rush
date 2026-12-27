@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Dual remote, skip debounce, thin rings
+-- No client aim, Star of David button, thin rings
 
 repeat task.wait() until game:IsLoaded()
 
@@ -10,7 +10,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local LP = Players.LocalPlayer
 
-local WeaponEvent = RS:FindFirstChild("WeaponEvent") or RS.Remotes and RS.Remotes:FindFirstChild("WeaponEvent")
+local WeaponEvent = RS:FindFirstChild("WeaponEvent") or (RS:FindFirstChild("Remotes") and RS.Remotes:FindFirstChild("WeaponEvent"))
 
 getgenv().Aura = { Enabled = false, Range = 100, Firerate = 0.02 }
 getgenv().Speed = false
@@ -277,7 +277,7 @@ local function notify(title, body, isError, duration)
     end)
 end
 
--- Fly (IY style)
+-- Fly
 local FLYING = false
 local QEfly = true
 local iyflyspeed = 1
@@ -453,16 +453,8 @@ local function getClosest()
     return best
 end
 
-local function aimAt(targetPos)
-    local char = LP.Character
-    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-    local root = char.HumanoidRootPart
-    local look = (targetPos - root.Position).Unit
-    root.CFrame = CFrame.lookAt(root.Position, root.Position + look)
-end
-
+-- No client-side aim. Just fire remote.
 local function fireGun(tool, t)
-    aimAt(t.pos)
     local payload = {
         Name = tool.Name,
         RealTool = tool,
@@ -484,11 +476,9 @@ local function fireGun(tool, t)
             gc.RemoteFunction:InvokeServer(payload)
         end
     end)
-    pcall(function() tool:Activate() end)
 end
 
 local function fireMelee(tool, t)
-    aimAt(t.pos)
     local meleeController = tool:FindFirstChild("MeleeController") or tool:FindFirstChild("phantomController") or tool:FindFirstChild("phantomController ")
     if not meleeController then return end
     local remoteFunction = meleeController:FindFirstChild("RemoteFunction")
@@ -497,7 +487,6 @@ local function fireMelee(tool, t)
     local direction = (t.pos - (char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position or t.pos)).Unit
     if remoteFunction then pcall(function() remoteFunction:InvokeServer({ Name = tool.Name, HumanoidsFound = {t.hum}, Direction = direction }) end) end
     if remoteEvent then pcall(function() local boost = tool:GetAttribute("Boost") or 0 local boostDur = tool:GetAttribute("BoostDuration") or 0 remoteEvent:FireServer({boost, boostDur}) end) end
-    pcall(function() tool:Activate() end)
 end
 
 local trackedBosses = {}
@@ -569,7 +558,7 @@ local function getESPColors(model)
     else return Color3.fromRGB(255, 50, 50), Color3.fromRGB(255, 255, 255) end
 end
 
--- Thin rings (reduced segments)
+-- Thin rings (24 segments)
 local rangeSegments = {}
 local function clearRings()
     for _, list in pairs(rangeSegments) do for _, p in pairs(list) do if p and p.Parent then p:Destroy() end end end
@@ -577,17 +566,17 @@ local function clearRings()
 end
 local function createRing(radius, color)
     local list = {}
-    local segments = 32
+    local segments = 24
     local arcLen = (2 * math.pi * radius) / segments
     for i = 1, segments do
         local p = Instance.new("Part")
         p.Name = "Ring"
-        p.Size = Vector3.new(0.15, 0.04, arcLen * 1.05)
+        p.Size = Vector3.new(0.12, 0.03, arcLen * 1.02)
         p.Anchored = true
         p.CanCollide = false
         p.Material = Enum.Material.Neon
         p.Color = color
-        p.Transparency = 0.35
+        p.Transparency = 0.5
         p.Parent = workspace
         table.insert(list, p)
     end
@@ -612,7 +601,7 @@ local function updateRangeCircle()
             local angle = (j - 1) / count * math.pi * 2
             local x = pos.X + math.cos(angle) * data.radius
             local z = pos.Z + math.sin(angle) * data.radius
-            p.CFrame = CFrame.new(x, pos.Y - 2.8, z) * CFrame.Angles(0, -angle + math.pi/2, 0)
+            p.CFrame = CFrame.new(x, pos.Y - 3, z) * CFrame.Angles(0, -angle + math.pi/2, 0)
             p.Color = data.color
         end
     end
@@ -675,7 +664,7 @@ task.spawn(function()
     end
 end)
 
--- GUI (tighter Vape-style)
+-- GUI
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
@@ -832,13 +821,13 @@ SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
 end)
 
 local toggleBtn = Instance.new("TextButton")
-toggleBtn.Size = UDim2.new(0, 20, 0, 20)
-toggleBtn.Position = UDim2.new(1, -28, 0, 6)
+toggleBtn.Size = UDim2.new(0, 22, 0, 22)
+toggleBtn.Position = UDim2.new(1, -30, 0, 6)
 toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-toggleBtn.Text = "G"
+toggleBtn.Text = "\u{2721}"
 toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 toggleBtn.Font = Enum.Font.SourceSansBold
-toggleBtn.TextSize = 11
+toggleBtn.TextSize = 14
 toggleBtn.Parent = ScreenGui
 local corner4 = Instance.new("UICorner") corner4.CornerRadius = UDim.new(1, 0) corner4.Parent = toggleBtn
 
