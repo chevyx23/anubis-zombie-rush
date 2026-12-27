@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- GUI after load, outline rings, 33.3 priority
+-- Notification after load, hollow rings
 
 repeat task.wait() until game:IsLoaded()
 
@@ -24,6 +24,7 @@ getgenv().SpeedRange = 12
 getgenv().RangeDebug = false
 
 local guiReady = false
+local loadFinished = false
 
 -- Fake loading screen with skip + percent
 local LoadGui = Instance.new("ScreenGui")
@@ -181,6 +182,7 @@ task.spawn(function()
     task.wait(0.4)
     LoadGui:Destroy()
     guiReady = true
+    loadFinished = true
 end)
 
 -- Notifications
@@ -603,11 +605,31 @@ local function getESPColors(model)
     end
 end
 
--- Range rings: red / blue / purple outlines
-local rangeRings = {}
+-- Hollow outline rings (small parts in a circle)
+local rangeSegments = {}
 local function clearRings()
-    for _, p in pairs(rangeRings) do if p and p.Parent then p:Destroy() end end
-    rangeRings = {}
+    for _, list in pairs(rangeSegments) do
+        for _, p in pairs(list) do if p and p.Parent then p:Destroy() end end
+    end
+    rangeSegments = {}
+end
+
+local function createRing(radius, color, segments)
+    segments = segments or 48
+    local list = {}
+    for i = 1, segments do
+        local p = Instance.new("Part")
+        p.Name = "RingSeg"
+        p.Size = Vector3.new(0.35, 0.08, 1.2)
+        p.Anchored = true
+        p.CanCollide = false
+        p.Material = Enum.Material.Neon
+        p.Color = color
+        p.Transparency = 0.05
+        p.Parent = workspace
+        table.insert(list, p)
+    end
+    return list
 end
 
 local function updateRangeCircle()
@@ -620,27 +642,23 @@ local function updateRangeCircle()
     local root = char.HumanoidRootPart
     local pos = root.Position
     local rings = {
-        {outer = 33.3, color = Color3.fromRGB(255, 50, 50)},
-        {outer = 66.6, color = Color3.fromRGB(60, 120, 255)},
-        {outer = 100, color = Color3.fromRGB(160, 60, 255)}
+        {radius = 33.3, color = Color3.fromRGB(255, 50, 50)},
+        {radius = 66.6, color = Color3.fromRGB(60, 120, 255)},
+        {radius = 100, color = Color3.fromRGB(160, 60, 255)}
     }
     for i, data in ipairs(rings) do
-        local ring = rangeRings[i]
-        if not ring then
-            ring = Instance.new("Part")
-            ring.Name = "RangeRing" .. i
-            ring.Shape = Enum.PartType.Cylinder
-            ring.Anchored = true
-            ring.CanCollide = false
-            ring.Material = Enum.Material.Neon
-            ring.Parent = workspace
-            rangeRings[i] = ring
+        if not rangeSegments[i] then
+            rangeSegments[i] = createRing(data.radius, data.color, 52)
         end
-        local size = data.outer * 2
-        ring.Size = Vector3.new(0.12, size, size)
-        ring.CFrame = CFrame.new(pos.X, pos.Y - 2.5 - (i * 0.04), pos.Z) * CFrame.Angles(0, 0, math.rad(90))
-        ring.Color = data.color
-        ring.Transparency = 0.15
+        local list = rangeSegments[i]
+        local count = #list
+        for j, p in ipairs(list) do
+            local angle = (j - 1) / count * math.pi * 2
+            local x = pos.X + math.cos(angle) * data.radius
+            local z = pos.Z + math.sin(angle) * data.radius
+            p.CFrame = CFrame.new(x, pos.Y - 2.4, z) * CFrame.Angles(0, -angle, 0)
+            p.Color = data.color
+        end
     end
 end
 
@@ -722,11 +740,12 @@ ScreenGui.Enabled = false
 ScreenGui.Parent = LP:WaitForChild("PlayerGui")
 
 task.spawn(function()
-    while not guiReady do
-        if skipped then break end
+    while not guiReady and not skipped do
         task.wait(0.1)
     end
     ScreenGui.Enabled = true
+    task.wait(0.2)
+    notify("Grok", "Zombie Rush loaded", false, 3.5)
 end)
 
 local SearchBar = Instance.new("TextBox")
@@ -897,5 +916,4 @@ toggleBtn.MouseButton1Click:Connect(function()
     for _, p in pairs(panels) do p.Visible = shown end
 end)
 
-notify("Grok", "Zombie Rush loaded", false, 3.5)
 print("Grok Zombie Rush loaded")
