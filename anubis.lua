@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Regular zombies pure red, range debug
+-- Max range 100, closest/lowest health targeting
 
 repeat task.wait() until game:IsLoaded()
 
@@ -11,7 +11,7 @@ local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
-getgenv().Aura = { Enabled = false, Range = 99999, Firerate = 0.04, MinRate = 0.02, MaxRate = 0.15 }
+getgenv().Aura = { Enabled = false, Range = 100, Firerate = 0.04, MinRate = 0.02, MaxRate = 0.15 }
 getgenv().Speed = false
 getgenv().NoClip = false
 getgenv().Fly = false
@@ -233,21 +233,23 @@ local function collectBosses()
 end
 
 local lastTargetDist = 0
+local lastTarget = nil
 local function getClosest()
     local char = LP.Character
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
     local root = char.HumanoidRootPart.Position
-    local best, bestD = nil, getgenv().Aura.Range
-    local bosses = collectBosses()
-    local targets = #bosses > 0 and bosses or collectTargets()
+    local best, bestScore = nil, math.huge
+    local targets = collectTargets()
     for _, model in pairs(targets) do
         local hum = model:FindFirstChildOfClass("Humanoid")
         local part = model:FindFirstChild("Head") or model:FindFirstChild("HumanoidRootPart") or model:FindFirstChild("Torso") or model:FindFirstChild("UpperTorso")
         if not part or not hum then continue end
         local d = (root - part.Position).Magnitude
-        if d < bestD then bestD = d best = {hum = hum, part = part, pos = part.Position, model = model} end
+        if d > getgenv().Aura.Range then continue end
+        local score = d + (hum.Health * 0.1)
+        if score < bestScore then bestScore = score best = {hum = hum, part = part, pos = part.Position, model = model} lastTargetDist = d end
     end
-    if best then lastTargetDist = bestD end
+    if best then lastTarget = best.model end
     return best
 end
 
@@ -270,7 +272,7 @@ local function fireGun(tool, t)
     end)
     trackDamage(t.model)
     pcall(function() tool:Activate() end)
-    if getgenv().Debug then dprint("Target: " .. t.model.Name .. " | Dist: " .. math.floor(lastTargetDist) .. " studs") end
+    if getgenv().Debug then dprint("Target: " .. t.model.Name .. " | Dist: " .. math.floor(lastTargetDist) .. " studs | HP: " .. math.floor(t.hum.Health)) end
 end
 
 local function fireMelee(tool, t)
@@ -285,7 +287,7 @@ local function fireMelee(tool, t)
     trackDamage(t.model)
     if remoteEvent then pcall(function() local boost = tool:GetAttribute("Boost") or 0 local boostDur = tool:GetAttribute("BoostDuration") or 0 remoteEvent:FireServer({boost, boostDur}) end) end
     pcall(function() tool:Activate() end)
-    if getgenv().Debug then dprint("Melee Target: " .. t.model.Name .. " | Dist: " .. math.floor(lastTargetDist) .. " studs") end
+    if getgenv().Debug then dprint("Melee Target: " .. t.model.Name .. " | Dist: " .. math.floor(lastTargetDist) .. " studs | HP: " .. math.floor(t.hum.Health)) end
 end
 
 local trackedBosses = {}
