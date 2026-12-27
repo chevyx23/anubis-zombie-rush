@@ -70,7 +70,6 @@ end
 task.spawn(function()
     while true do
         task.wait(2)
-        -- if no damage for a while, slow down
         if noDamageTicks > 8 then
             currentRate = math.min(currentRate + 0.008, getgenv().Aura.MaxRate)
             noDamageTicks = 0
@@ -287,6 +286,55 @@ copyBtn.MouseButton1Click:Connect(function()
         print(full)
     end
 end)
+
+-- Mobile fly buttons
+local mobileFly = Instance.new("Frame")
+mobileFly.Size = UDim2.new(0, 140, 0, 140)
+mobileFly.Position = UDim2.new(0, 20, 1, -160)
+mobileFly.BackgroundTransparency = 1
+mobileFly.Visible = false
+mobileFly.Parent = ScreenGui
+
+local function makeFlyBtn(text, pos)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0, 40, 0, 40)
+    b.Position = pos
+    b.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+    b.Text = text
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 16
+    b.Parent = mobileFly
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 8)
+    return b
+end
+
+local btnUp = makeFlyBtn("↑", UDim2.new(0, 50, 0, 0))
+local btnDown = makeFlyBtn("↓", UDim2.new(0, 50, 0, 90))
+local btnLeft = makeFlyBtn("←", UDim2.new(0, 0, 0, 45))
+local btnRight = makeFlyBtn("→", UDim2.new(0, 100, 0, 45))
+local btnAscend = makeFlyBtn("▲", UDim2.new(0, 100, 0, 0))
+local btnDescend = makeFlyBtn("▼", UDim2.new(0, 0, 0, 90))
+
+local mobileMove = Vector3.new()
+local function bindHold(btn, dir)
+    btn.MouseButton1Down:Connect(function()
+        mobileMove = mobileMove + dir
+    end)
+    btn.MouseButton1Up:Connect(function()
+        mobileMove = mobileMove - dir
+    end)
+    btn.MouseLeave:Connect(function()
+        mobileMove = Vector3.new()
+    end)
+end
+
+bindHold(btnUp, Vector3.new(0, 0, -1))
+bindHold(btnDown, Vector3.new(0, 0, 1))
+bindHold(btnLeft, Vector3.new(-1, 0, 0))
+bindHold(btnRight, Vector3.new(1, 0, 0))
+bindHold(btnAscend, Vector3.new(0, 1, 0))
+bindHold(btnDescend, Vector3.new(0, -1, 0))
 
 local function isBoss(model)
     if not model or not model:IsA("Model") then return false end
@@ -530,10 +578,11 @@ task.spawn(function()
     end
 end)
 
--- Fly
+-- Fly (keyboard + mobile)
 local flyBV
 local flying = false
 RunService.RenderStepped:Connect(function()
+    mobileFly.Visible = getgenv().Fly and UIS.TouchEnabled
     if getgenv().Fly and LP.Character and LP.Character:FindFirstChild("HumanoidRootPart") then
         local root = LP.Character.HumanoidRootPart
         local hum = LP.Character:FindFirstChildOfClass("Humanoid")
@@ -545,12 +594,21 @@ RunService.RenderStepped:Connect(function()
         end
         local cam = workspace.CurrentCamera
         local move = Vector3.new()
+
+        -- keyboard
         if UIS:IsKeyDown(Enum.KeyCode.W) then move = move + cam.CFrame.LookVector end
         if UIS:IsKeyDown(Enum.KeyCode.S) then move = move - cam.CFrame.LookVector end
         if UIS:IsKeyDown(Enum.KeyCode.A) then move = move - cam.CFrame.RightVector end
         if UIS:IsKeyDown(Enum.KeyCode.D) then move = move + cam.CFrame.RightVector end
         if UIS:IsKeyDown(Enum.KeyCode.Space) then move = move + Vector3.new(0, 1, 0) end
         if UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.LeftShift) then move = move - Vector3.new(0, 1, 0) end
+
+        -- mobile
+        if mobileMove.Magnitude > 0 then
+            local camMove = cam.CFrame.LookVector * -mobileMove.Z + cam.CFrame.RightVector * mobileMove.X + Vector3.new(0, mobileMove.Y, 0)
+            move = move + camMove
+        end
+
         if move.Magnitude > 0 then
             flyBV.Velocity = move.Unit * getgenv().FlySpeed
         else
