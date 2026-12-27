@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Fixed 20ms, thin outline rings
+-- Fixed skip, immediate load, fuck you
 
 repeat task.wait() until game:IsLoaded()
 
@@ -28,7 +28,7 @@ local blur = Instance.new("BlurEffect")
 blur.Size = 0
 blur.Parent = game:GetService("Lighting")
 
--- Fake loading
+-- Fake loading (starts immediately)
 local LoadGui = Instance.new("ScreenGui")
 LoadGui.Name = "GrokLoad"
 LoadGui.IgnoreGuiInset = true
@@ -115,8 +115,32 @@ local skipCorner = Instance.new("UICorner") skipCorner.CornerRadius = UDim.new(0
 local skipStroke = Instance.new("UIStroke") skipStroke.Color = Color3.fromRGB(50, 50, 50) skipStroke.Thickness = 1 skipStroke.Parent = skipBtn
 
 local skipped = false
+local loadingDone = false
+
 skipBtn.MouseButton1Click:Connect(function()
+    if skipped then return end
     skipped = true
+    -- fade everything out
+    TweenService:Create(loadTitle, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1}):Play()
+    TweenService:Create(loadSub, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1}):Play()
+    TweenService:Create(statusText, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1}):Play()
+    TweenService:Create(percentLabel, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1}):Play()
+    TweenService:Create(barBg, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(loadBar, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {BackgroundTransparency = 1}):Play()
+    skipBtn.Visible = false
+    task.wait(0.3)
+    -- show fuck you
+    loadTitle.Text = "fuck you"
+    loadTitle.TextTransparency = 1
+    TweenService:Create(loadTitle, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {TextTransparency = 0}):Play()
+    task.wait(0.9)
+    TweenService:Create(loadTitle, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {TextTransparency = 1}):Play()
+    task.wait(0.35)
+    TweenService:Create(loadBg, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
+    task.wait(0.35)
+    LoadGui:Destroy()
+    guiReady = true
+    loadingDone = true
 end)
 
 local function fadeIn(obj, t)
@@ -128,6 +152,7 @@ local function fadeOut(obj, t)
 end
 
 local function setProgress(p)
+    if skipped then return end
     local clamped = math.clamp(p, 0, 1)
     loadBar.Size = UDim2.new(clamped, 0, 1, 0)
     percentLabel.Text = math.floor(clamped * 100) .. "%"
@@ -137,53 +162,53 @@ local function setProgress(p)
 end
 
 task.spawn(function()
-    task.wait(0.3)
+    task.wait(0.15)
     loadTitle.Text = "welcome to grok zombie rush"
-    fadeIn(loadTitle, 0.6)
-    fadeIn(percentLabel, 0.4)
-    task.wait(0.4)
+    fadeIn(loadTitle, 0.5)
+    fadeIn(percentLabel, 0.3)
+    task.wait(0.3)
     loadSub.Text = "by chevyx23"
-    fadeIn(loadSub, 0.5)
-    task.wait(1.8)
+    fadeIn(loadSub, 0.4)
+    task.wait(1.4)
     if skipped then return end
-    fadeOut(loadTitle, 0.4)
-    fadeOut(loadSub, 0.4)
-    task.wait(0.5)
+    fadeOut(loadTitle, 0.3)
+    fadeOut(loadSub, 0.3)
+    task.wait(0.4)
     if skipped then return end
     loadTitle.Text = "powered by grok 4.7"
-    fadeIn(loadTitle, 0.5)
-    task.wait(0.3)
+    fadeIn(loadTitle, 0.4)
+    task.wait(0.2)
     statusText.Text = "loading modules..."
-    fadeIn(statusText, 0.3)
+    fadeIn(statusText, 0.25)
     for i = 1, 40 do
-        if skipped then break end
-        setProgress(i / 100)
-        task.wait(0.03)
-    end
-    if skipped then return end
-    statusText.Text = "vibecoding..."
-    for i = 41, 75 do
-        if skipped then break end
+        if skipped then return end
         setProgress(i / 100)
         task.wait(0.025)
     end
     if skipped then return end
-    statusText.Text = "almost done"
-    for i = 76, 100 do
-        if skipped then break end
+    statusText.Text = "vibecoding..."
+    for i = 41, 75 do
+        if skipped then return end
         setProgress(i / 100)
         task.wait(0.02)
     end
-    if not skipped then
-        fadeOut(loadTitle, 0.3)
-        fadeOut(statusText, 0.3)
-        fadeOut(percentLabel, 0.3)
-        task.wait(0.4)
+    if skipped then return end
+    statusText.Text = "almost done"
+    for i = 76, 100 do
+        if skipped then return end
+        setProgress(i / 100)
+        task.wait(0.015)
     end
-    TweenService:Create(loadBg, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
-    task.wait(0.4)
+    if skipped then return end
+    fadeOut(loadTitle, 0.25)
+    fadeOut(statusText, 0.25)
+    fadeOut(percentLabel, 0.25)
+    task.wait(0.3)
+    TweenService:Create(loadBg, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
+    task.wait(0.35)
     LoadGui:Destroy()
     guiReady = true
+    loadingDone = true
 end)
 
 -- Notifications
@@ -576,7 +601,7 @@ local function getESPColors(model)
     end
 end
 
--- Thin outline rings only (small parts, no fill)
+-- Thin outline rings only
 local rangeSegments = {}
 local function clearRings()
     for _, list in pairs(rangeSegments) do
@@ -700,7 +725,7 @@ ScreenGui.Enabled = false
 ScreenGui.Parent = LP:WaitForChild("PlayerGui")
 
 task.spawn(function()
-    while not guiReady and not skipped do
+    while not guiReady do
         task.wait(0.1)
     end
     ScreenGui.Enabled = true
