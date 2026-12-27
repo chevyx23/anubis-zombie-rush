@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Skip button after 23% + percent display
+-- GUI after load, outline rings, 33.3 priority
 
 repeat task.wait() until game:IsLoaded()
 
@@ -22,6 +22,8 @@ getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().RangeDebug = false
+
+local guiReady = false
 
 -- Fake loading screen with skip + percent
 local LoadGui = Instance.new("ScreenGui")
@@ -128,7 +130,6 @@ local function setProgress(p)
     percentLabel.Text = math.floor(clamped * 100) .. "%"
     if clamped >= 0.23 and not skipBtn.Visible then
         skipBtn.Visible = true
-        TweenService:Create(skipBtn, TweenInfo.new(0.2), {BackgroundTransparency = 0}):Play()
     end
 end
 
@@ -179,6 +180,7 @@ task.spawn(function()
     TweenService:Create(loadBg, TweenInfo.new(0.35, Enum.EasingStyle.Quad), {BackgroundTransparency = 1}):Play()
     task.wait(0.4)
     LoadGui:Destroy()
+    guiReady = true
 end)
 
 -- Notifications
@@ -470,8 +472,8 @@ local function getClosest()
     local char = LP.Character
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
     local root = char.HumanoidRootPart.Position
-    local best, bestScore = nil, math.huge
-    local closeBest, closeScore = nil, math.huge
+    local innerBest, innerScore = nil, math.huge
+    local outerBest, outerScore = nil, math.huge
     local targets = collectTargets()
     for _, model in pairs(targets) do
         local hum = model:FindFirstChildOfClass("Humanoid")
@@ -479,11 +481,14 @@ local function getClosest()
         if not part or not hum then continue end
         local d = (root - part.Position).Magnitude
         if d > getgenv().Aura.Range then continue end
-        local score = d + (hum.Health * 0.05)
-        if score < bestScore then bestScore = score best = {hum = hum, part = part, pos = part.Position, model = model} end
-        if d <= 20 and score < closeScore then closeScore = score closeBest = best end
+        local score = d + (hum.Health * 0.04)
+        if d <= 33.3 then
+            if score < innerScore then innerScore = score innerBest = {hum = hum, part = part, pos = part.Position, model = model} end
+        else
+            if score < outerScore then outerScore = score outerBest = {hum = hum, part = part, pos = part.Position, model = model} end
+        end
     end
-    local chosen = closeBest or best
+    local chosen = innerBest or outerBest
     if chosen then currentTarget = chosen.model end
     return chosen
 end
@@ -598,7 +603,7 @@ local function getESPColors(model)
     end
 end
 
--- Range rings
+-- Range rings: red / blue / purple outlines
 local rangeRings = {}
 local function clearRings()
     for _, p in pairs(rangeRings) do if p and p.Parent then p:Destroy() end end
@@ -615,9 +620,9 @@ local function updateRangeCircle()
     local root = char.HumanoidRootPart
     local pos = root.Position
     local rings = {
-        {outer = 33.3, color = Color3.fromRGB(255, 40, 40)},
-        {outer = 66.6, color = Color3.fromRGB(255, 220, 40)},
-        {outer = 100, color = Color3.fromRGB(255, 140, 20)}
+        {outer = 33.3, color = Color3.fromRGB(255, 50, 50)},
+        {outer = 66.6, color = Color3.fromRGB(60, 120, 255)},
+        {outer = 100, color = Color3.fromRGB(160, 60, 255)}
     }
     for i, data in ipairs(rings) do
         local ring = rangeRings[i]
@@ -632,10 +637,10 @@ local function updateRangeCircle()
             rangeRings[i] = ring
         end
         local size = data.outer * 2
-        ring.Size = Vector3.new(0.08, size, size)
-        ring.CFrame = CFrame.new(pos.X, pos.Y - 2.6 - (i * 0.03), pos.Z) * CFrame.Angles(0, 0, math.rad(90))
+        ring.Size = Vector3.new(0.12, size, size)
+        ring.CFrame = CFrame.new(pos.X, pos.Y - 2.5 - (i * 0.04), pos.Z) * CFrame.Angles(0, 0, math.rad(90))
         ring.Color = data.color
-        ring.Transparency = 0.55
+        ring.Transparency = 0.15
     end
 end
 
@@ -708,12 +713,21 @@ task.spawn(function()
     end
 end)
 
--- Black and white Grok GUI
+-- GUI (hidden until loading done)
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+ScreenGui.Enabled = false
 ScreenGui.Parent = LP:WaitForChild("PlayerGui")
+
+task.spawn(function()
+    while not guiReady do
+        if skipped then break end
+        task.wait(0.1)
+    end
+    ScreenGui.Enabled = true
+end)
 
 local SearchBar = Instance.new("TextBox")
 SearchBar.Size = UDim2.new(0, 140, 0, 20)
