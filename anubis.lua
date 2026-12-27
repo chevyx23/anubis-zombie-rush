@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- GROK 4.7 top + webhook
+-- Vape-style notifications
 
 repeat task.wait() until game:IsLoaded()
 
@@ -7,7 +7,6 @@ local Players = game:GetService("Players")
 local RS = game:GetService("ReplicatedStorage")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
-local HttpService = game:GetService("HttpService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
@@ -21,40 +20,57 @@ getgenv().NameTags = false
 getgenv().KillEffects = true
 getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
-getgenv().Debug = false
-getgenv().Webhook = "https://discord.com/api/webhooks/1528909413895639040/ELbBZXPDMvaFxp1JUpTePGDT8njaGta_svYPebQQ60QDXlayJBnB5DNg7yW_vRsQiLi2"
 
-local function postWebhook(content)
-    local success, err = pcall(function()
-        return HttpService:PostAsync(getgenv().Webhook, HttpService:JSONEncode({ content = content }), Enum.HttpContentType.ApplicationJson)
+-- Notifications
+local NotifGui = Instance.new("ScreenGui")
+NotifGui.Name = "GrokNotifs"
+NotifGui.ResetOnSpawn = false
+NotifGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+NotifGui.Parent = LP:WaitForChild("PlayerGui")
+
+local notifList = Instance.new("Frame")
+notifList.Size = UDim2.new(0, 220, 1, 0)
+notifList.Position = UDim2.new(1, -230, 0, 0)
+notifList.BackgroundTransparency = 1
+notifList.Parent = NotifGui
+
+local listLayout = Instance.new("UIListLayout")
+listLayout.Padding = UDim.new(0, 4)
+listLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
+listLayout.Parent = notifList
+
+local function notify(text, duration)
+    duration = duration or 4
+    local notif = Instance.new("Frame")
+    notif.Size = UDim2.new(0, 200, 0, 36)
+    notif.BackgroundColor3 = Color3.fromRGB(12, 12, 12)
+    notif.BorderSizePixel = 0
+    notif.Parent = notifList
+
+    local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 3) corner.Parent = notif
+    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(40, 40, 40) stroke.Thickness = 1 stroke.Parent = notif
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -10, 1, 0)
+    label.Position = UDim2.new(0, 5, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = text
+    label.TextColor3 = Color3.fromRGB(220, 220, 220)
+    label.Font = Enum.Font.SourceSans
+    label.TextSize = 11
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.TextWrapped = true
+    label.Parent = notif
+
+    task.delay(duration, function()
+        if notif and notif.Parent then notif:Destroy() end
     end)
-    if not success then
-        warn("[Grok] Webhook failed: " .. tostring(err))
-    end
-    return success
-end
-
-local function dprint(...)
-    if not getgenv().Debug then return end
-    local msg = table.concat({...}, " ")
-    print("[Grok] " .. msg)
-    postWebhook("**Grok Debug**\n```\n" .. msg .. "\n```")
 end
 
 local function sendError(text)
-    postWebhook("**Grok Error**\n```\n" .. tostring(text) .. "\n```")
+    notify("Error: " .. tostring(text), 5)
 end
-
--- Webhook test on load
-task.spawn(function()
-    task.wait(0.5)
-    local ok = postWebhook("**Grok Test**\nWebhook is working.")
-    if ok then
-        print("[Grok] Webhook test succeeded")
-    else
-        print("[Grok] Webhook test failed")
-    end
-end)
 
 -- Auto rate
 local lastHealth = {}
@@ -602,7 +618,6 @@ createToggle(Visuals, "Kill Effects", function(on) getgenv().KillEffects = on en
 createToggle(Misc, "Speed", function(on) getgenv().Speed = on end)
 createToggle(Misc, "No Clip", function(on) getgenv().NoClip = on end)
 createToggle(Misc, "Fly", function(on) getgenv().Fly = on toggleFly(on) end)
-createToggle(Misc, "Debug", function(on) getgenv().Debug = on end)
 
 SearchBar:GetPropertyChangedSignal("Text"):Connect(function()
     local query = string.lower(SearchBar.Text)
@@ -630,4 +645,5 @@ toggleBtn.MouseButton1Click:Connect(function()
     for _, p in pairs(panels) do p.Visible = shown end
 end)
 
+notify("Grok Zombie Rush loaded", 3)
 print("Grok Zombie Rush loaded")
