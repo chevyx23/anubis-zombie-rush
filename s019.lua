@@ -1,0 +1,10 @@
+    titleLabel.Text = title or "Grok"
+    titleLabel.TextColor3 = isError and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(230, 230, 230)
+    titleLabel.Font = Enum.Font.SourceSansBold
+    titleLabel.TextSize = 11
+    titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    titleLabel.Parent = notif
+    local bodyLabel = Instance.new("TextLabel")
+    bodyLabel.Size = UDim2.new(1, -10, 0, 20)
+    bodyLabel.Position = UDim2.new(0, 5, 0, 18)
+    bodyLabel.BackgroundTransparency = 1
