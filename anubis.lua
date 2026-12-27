@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- No options buttons, fixed range rings
+-- Vape-style notifications
 
 repeat task.wait() until game:IsLoaded()
 
@@ -23,7 +23,7 @@ getgenv().SpeedValue = 50
 getgenv().SpeedRange = 12
 getgenv().RangeDebug = false
 
--- Notifications
+-- Vape-style notifications
 local NotifGui = Instance.new("ScreenGui")
 NotifGui.Name = "GrokNotifs"
 NotifGui.ResetOnSpawn = false
@@ -31,63 +31,85 @@ NotifGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 NotifGui.Parent = LP:WaitForChild("PlayerGui")
 
 local notifList = Instance.new("Frame")
-notifList.Size = UDim2.new(0, 240, 1, -10)
-notifList.Position = UDim2.new(1, -250, 0, 5)
+notifList.Size = UDim2.new(0, 260, 1, -20)
+notifList.Position = UDim2.new(1, -270, 0, 10)
 notifList.BackgroundTransparency = 1
 notifList.Parent = NotifGui
 
 local listLayout = Instance.new("UIListLayout")
-listLayout.Padding = UDim.new(0, 6)
+listLayout.Padding = UDim.new(0, 5)
 listLayout.VerticalAlignment = Enum.VerticalAlignment.Bottom
 listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Right
 listLayout.Parent = notifList
 
-local function notify(text, duration)
-    duration = duration or 3
+local function notify(title, body, isError, duration)
+    duration = duration or 3.5
     local notif = Instance.new("Frame")
-    notif.Size = UDim2.new(0, 200, 0, 36)
-    notif.BackgroundColor3 = Color3.fromRGB(8, 8, 8)
+    notif.Size = UDim2.new(0, 240, 0, 52)
+    notif.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    notif.BackgroundTransparency = 0.25
     notif.BorderSizePixel = 0
-    notif.Position = UDim2.new(1, 20, 0, 0)
+    notif.Position = UDim2.new(1, 30, 0, 0)
     notif.Parent = notifList
 
-    local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 3) corner.Parent = notif
-    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(35, 35, 35) stroke.Thickness = 1 stroke.Parent = notif
+    local corner = Instance.new("UICorner") corner.CornerRadius = UDim.new(0, 4) corner.Parent = notif
+    local stroke = Instance.new("UIStroke") stroke.Color = Color3.fromRGB(40, 40, 40) stroke.Transparency = 0.4 stroke.Thickness = 1 stroke.Parent = notif
 
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -10, 1, -4)
-    label.Position = UDim2.new(0, 5, 0, 0)
-    label.BackgroundTransparency = 1
-    label.Text = text
-    label.TextColor3 = Color3.fromRGB(230, 230, 230)
-    label.Font = Enum.Font.SourceSans
-    label.TextSize = 12
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.TextYAlignment = Enum.TextYAlignment.Center
-    label.TextWrapped = true
-    label.Parent = notif
+    local icon = Instance.new("TextLabel")
+    icon.Size = UDim2.new(0, 18, 0, 18)
+    icon.Position = UDim2.new(0, 6, 0, 6)
+    icon.BackgroundTransparency = 1
+    icon.Text = isError and "!" or "i"
+    icon.TextColor3 = isError and Color3.fromRGB(255, 70, 70) or Color3.fromRGB(180, 180, 180)
+    icon.Font = Enum.Font.GothamBold
+    icon.TextSize = 12
+    icon.Parent = notif
+
+    local titleLabel = Instance.new("TextLabel")
+    titleLabel.Size = UDim2.new(1, -32, 0, 16)
+    titleLabel.Position = UDim2.new(0, 26, 0, 5)
+    titleLabel.BackgroundTransparency = 1
+    titleLabel.Text = title or "Grok"
+    titleLabel.TextColor3 = isError and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(230, 230, 230)
+    titleLabel.Font = Enum.Font.GothamBold
+    titleLabel.TextSize = 12
+    titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    titleLabel.Parent = notif
+
+    local bodyLabel = Instance.new("TextLabel")
+    bodyLabel.Size = UDim2.new(1, -12, 0, 22)
+    bodyLabel.Position = UDim2.new(0, 6, 0, 22)
+    bodyLabel.BackgroundTransparency = 1
+    bodyLabel.Text = body or ""
+    bodyLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+    bodyLabel.Font = Enum.Font.Gotham
+    bodyLabel.TextSize = 11
+    bodyLabel.TextXAlignment = Enum.TextXAlignment.Left
+    bodyLabel.TextWrapped = true
+    bodyLabel.Parent = notif
 
     local barBg = Instance.new("Frame")
-    barBg.Size = UDim2.new(1, 0, 0, 3)
-    barBg.Position = UDim2.new(0, 0, 1, -3)
-    barBg.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    barBg.Size = UDim2.new(1, -4, 0, 2)
+    barBg.Position = UDim2.new(0, 2, 1, -4)
+    barBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    barBg.BackgroundTransparency = 0.5
     barBg.BorderSizePixel = 0
     barBg.Parent = notif
 
     local bar = Instance.new("Frame")
     bar.Size = UDim2.new(1, 0, 1, 0)
-    bar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    bar.BackgroundColor3 = isError and Color3.fromRGB(220, 50, 50) or Color3.fromRGB(220, 220, 220)
     bar.BorderSizePixel = 0
     bar.Parent = barBg
 
     local barCorner = Instance.new("UICorner") barCorner.CornerRadius = UDim.new(0, 1) barCorner.Parent = bar
 
-    TweenService:Create(notif, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+    TweenService:Create(notif, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = UDim2.new(0, 0, 0, 0)}):Play()
     TweenService:Create(bar, TweenInfo.new(duration, Enum.EasingStyle.Linear), {Size = UDim2.new(0, 0, 1, 0)}):Play()
 
     task.delay(duration, function()
         if notif and notif.Parent then
-            local out = TweenService:Create(notif, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Position = UDim2.new(-1, -20, 0, 0)})
+            local out = TweenService:Create(notif, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Position = UDim2.new(-1.2, 0, 0, 0)})
             out:Play()
             out.Completed:Connect(function() notif:Destroy() end)
         end
@@ -418,7 +440,7 @@ local function getESPColors(model)
     end
 end
 
--- Range rings: red 0-33.3, yellow 33.3-66.6, orange 66.6-100 (thin rings)
+-- Range rings
 local rangeRings = {}
 local function clearRings()
     for _, p in pairs(rangeRings) do if p and p.Parent then p:Destroy() end end
@@ -528,7 +550,7 @@ task.spawn(function()
     end
 end)
 
--- Tighter GUI, no options buttons
+-- GUI
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "GrokZombieRush"
 ScreenGui.ResetOnSpawn = false
@@ -703,5 +725,5 @@ toggleBtn.MouseButton1Click:Connect(function()
     for _, p in pairs(panels) do p.Visible = shown end
 end)
 
-notify("Grok Zombie Rush loaded", 3)
+notify("Grok", "Zombie Rush loaded", false, 3.5)
 print("Grok Zombie Rush loaded")
