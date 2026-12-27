@@ -1,5 +1,5 @@
 -- Grok Zombie Rush by chevyx23
--- Solid torus rings, Vape layout, blur
+-- Fixed 20ms, thin outline rings
 
 repeat task.wait() until game:IsLoaded()
 
@@ -11,7 +11,7 @@ local TweenService = game:GetService("TweenService")
 local LP = Players.LocalPlayer
 local WeaponEvent = RS.Remotes:WaitForChild("WeaponEvent")
 
-getgenv().Aura = { Enabled = false, Range = 100, Firerate = 0.04, MinRate = 0.02, MaxRate = 0.15 }
+getgenv().Aura = { Enabled = false, Range = 100, Firerate = 0.02 }
 getgenv().Speed = false
 getgenv().NoClip = false
 getgenv().Fly = false
@@ -279,28 +279,6 @@ local function notify(title, body, isError, duration)
     end)
 end
 
--- Auto rate
-local lastHealth = {}
-local damageTicks = 0
-local noDamageTicks = 0
-local currentRate = getgenv().Aura.Firerate
-
-local function trackDamage(model)
-    local hum = model:FindFirstChildOfClass("Humanoid")
-    if not hum then return end
-    local prev = lastHealth[model] or hum.Health
-    if hum.Health < prev then damageTicks = damageTicks + 1 noDamageTicks = 0 else noDamageTicks = noDamageTicks + 1 end
-    lastHealth[model] = hum.Health
-end
-
-task.spawn(function()
-    while true do
-        task.wait(2)
-        if noDamageTicks > 8 then currentRate = math.min(currentRate + 0.008, getgenv().Aura.MaxRate) noDamageTicks = 0
-        elseif damageTicks > 5 then currentRate = math.max(currentRate - 0.004, getgenv().Aura.MinRate) damageTicks = 0 end
-    end
-end)
-
 -- IY Fly
 local FLYING = false
 local QEfly = true
@@ -475,8 +453,7 @@ local function getClosest()
     local char = LP.Character
     if not char or not char:FindFirstChild("HumanoidRootPart") then return end
     local root = char.HumanoidRootPart.Position
-    local innerBest, innerScore = nil, math.huge
-    local outerBest, outerScore = nil, math.huge
+    local best, bestScore = nil, math.huge
     local targets = collectTargets()
     for _, model in pairs(targets) do
         local hum = model:FindFirstChildOfClass("Humanoid")
@@ -484,16 +461,11 @@ local function getClosest()
         if not part or not hum then continue end
         local d = (root - part.Position).Magnitude
         if d > getgenv().Aura.Range then continue end
-        local score = d + (hum.Health * 0.04)
-        if d <= 33.3 then
-            if score < innerScore then innerScore = score innerBest = {hum = hum, part = part, pos = part.Position, model = model} end
-        else
-            if score < outerScore then outerScore = score outerBest = {hum = hum, part = part, pos = part.Position, model = model} end
-        end
+        local score = d + (hum.Health * 0.05)
+        if score < bestScore then bestScore = score best = {hum = hum, part = part, pos = part.Position, model = model} end
     end
-    local chosen = innerBest or outerBest
-    if chosen then currentTarget = chosen.model end
-    return chosen
+    if best then currentTarget = best.model end
+    return best
 end
 
 local function aimAt(targetPos)
@@ -513,7 +485,6 @@ local function fireGun(tool, t)
             LaserProperties = {{ tool.Handle and tool.Handle.Material or Enum.Material.Plastic, tool:GetAttribute("BulletColor") or BrickColor.new("White"), (t.pos - (tool.Handle and tool.Handle.Position or t.pos)).Unit, CFrame.new(tool.Handle and tool.Handle.Position or t.pos, t.pos), t.pos, tool:GetAttribute("Range") or 300, true, Vector3.new(0, 1, 0) }}
         })
     end)
-    trackDamage(t.model)
     pcall(function() tool:Activate() end)
 end
 
@@ -526,7 +497,6 @@ local function fireMelee(tool, t)
     local char = LP.Character
     local direction = (t.pos - (char and char:FindFirstChild("HumanoidRootPart") and char.HumanoidRootPart.Position or t.pos)).Unit
     if remoteFunction then pcall(function() remoteFunction:InvokeServer({ Name = tool.Name, HumanoidsFound = {t.hum}, Direction = direction }) end) end
-    trackDamage(t.model)
     if remoteEvent then pcall(function() local boost = tool:GetAttribute("Boost") or 0 local boostDur = tool:GetAttribute("BoostDuration") or 0 remoteEvent:FireServer({boost, boostDur}) end) end
     pcall(function() tool:Activate() end)
 end
@@ -606,29 +576,32 @@ local function getESPColors(model)
     end
 end
 
--- Solid torus rings using MeshPart
-local rangeRings = {}
+-- Thin outline rings only (small parts, no fill)
+local rangeSegments = {}
 local function clearRings()
-    for _, p in pairs(rangeRings) do if p and p.Parent then p:Destroy() end end
-    rangeRings = {}
+    for _, list in pairs(rangeSegments) do
+        for _, p in pairs(list) do if p and p.Parent then p:Destroy() end end
+    end
+    rangeSegments = {}
 end
 
-local function createTorus(radius, color)
-    local part = Instance.new("Part")
-    part.Name = "RangeRing"
-    part.Anchored = true
-    part.CanCollide = false
-    part.Material = Enum.Material.Neon
-    part.Color = color
-    part.Transparency = 0.1
-    part.Size = Vector3.new(0.15, radius * 2, radius * 2)
-    part.Shape = Enum.PartType.Cylinder
-    local mesh = Instance.new("SpecialMesh")
-    mesh.MeshType = Enum.MeshType.Cylinder
-    mesh.Scale = Vector3.new(0.15, radius * 2, radius * 2)
-    mesh.Parent = part
-    part.Parent = workspace
-    return part
+local function createRing(radius, color)
+    local list = {}
+    local segments = 60
+    local arcLen = (2 * math.pi * radius) / segments
+    for i = 1, segments do
+        local p = Instance.new("Part")
+        p.Name = "Ring"
+        p.Size = Vector3.new(0.2, 0.05, arcLen * 1.1)
+        p.Anchored = true
+        p.CanCollide = false
+        p.Material = Enum.Material.Neon
+        p.Color = color
+        p.Transparency = 0.2
+        p.Parent = workspace
+        table.insert(list, p)
+    end
+    return list
 end
 
 local function updateRangeCircle()
@@ -646,14 +619,18 @@ local function updateRangeCircle()
         {radius = 100, color = Color3.fromRGB(150, 50, 255)}
     }
     for i, data in ipairs(rings) do
-        local ring = rangeRings[i]
-        if not ring then
-            ring = createTorus(data.radius, data.color)
-            rangeRings[i] = ring
+        if not rangeSegments[i] then
+            rangeSegments[i] = createRing(data.radius, data.color)
         end
-        ring.Size = Vector3.new(0.12, data.radius * 2, data.radius * 2)
-        ring.CFrame = CFrame.new(pos.X, pos.Y - 2.2, pos.Z) * CFrame.Angles(0, 0, math.rad(90))
-        ring.Color = data.color
+        local list = rangeSegments[i]
+        local count = #list
+        for j, p in ipairs(list) do
+            local angle = (j - 1) / count * math.pi * 2
+            local x = pos.X + math.cos(angle) * data.radius
+            local z = pos.Z + math.sin(angle) * data.radius
+            p.CFrame = CFrame.new(x, pos.Y - 2.5, z) * CFrame.Angles(0, -angle + math.pi/2, 0)
+            p.Color = data.color
+        end
     end
 end
 
@@ -703,26 +680,14 @@ RunService.RenderStepped:Connect(function()
     for model, n in pairs(nametags) do if not currentNamedBoss[model] or not model.Parent then if n and n.Parent then n:Destroy() end nametags[model] = nil end end
 end)
 
-local fireCount = 0 local lastCheck = tick()
-task.spawn(function()
-    while true do
-        task.wait(1)
-        if getgenv().Aura.Enabled then
-            local now = tick() local cps = fireCount / math.max(now - lastCheck, 0.001)
-            fireCount = 0 lastCheck = now
-            if cps > 22 then currentRate = math.min(currentRate + 0.01, getgenv().Aura.MaxRate)
-            elseif cps < 10 then currentRate = math.max(currentRate - 0.005, getgenv().Aura.MinRate) end
-        end
-    end
-end)
-
+-- Fixed 20ms fire rate
 task.spawn(function()
     while true do
         if getgenv().Aura.Enabled then
             local tool = LP.Character and LP.Character:FindFirstChildOfClass("Tool")
-            if tool then local t = getClosest() if t then if tool:FindFirstChild("GunController") then fireGun(tool, t) else fireMelee(tool, t) end fireCount = fireCount + 1 end end
+            if tool then local t = getClosest() if t then if tool:FindFirstChild("GunController") then fireGun(tool, t) else fireMelee(tool, t) end end end
         end
-        task.wait(math.max(currentRate, getgenv().Aura.MinRate))
+        task.wait(0.02)
     end
 end)
 
